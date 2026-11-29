@@ -121241,7 +121241,7 @@
   ]
  },
  "2026-11-29": {
-  "coletado_em": "2026-11-28T19:54-03:00",
+  "coletado_em": "2026-11-28T22:44-03:00",
   "voos": [
    {
     "id": "24d59367-d0c6-42a0-959e-db29cd77a332",
@@ -121256,6 +121256,30 @@
     "empresa": "Bristow"
    },
    {
+    "id": "5e777c59-d6fc-4f5a-bf08-636f4c22c1c9",
+    "numero": "509613601",
+    "data": "2026-11-29",
+    "programado": "06:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-78",
+    "aeronave": "PR-OHK S-92A",
+    "empresa": "Omni"
+   },
+   {
+    "id": "f55b1b2a-e3ad-4922-a327-c00650491daa",
+    "numero": "509613617",
+    "data": "2026-11-29",
+    "programado": "06:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "UMCP",
+    "aeronave": "PR-CGF S-92A",
+    "empresa": "CHC"
+   },
+   {
     "id": "1624505d-b31e-428a-940d-585b426b1fbf",
     "numero": "509613846",
     "data": "2026-11-29",
@@ -121268,15 +121292,51 @@
     "empresa": "Líder"
    },
    {
-    "id": "ed94a0ca-3aae-46fd-9a70-d1af43d6de5d",
-    "numero": "509613712",
+    "id": "6856918e-6c16-4b7f-85b2-8d596bd3dfad",
+    "numero": "509613993",
+    "data": "2026-11-29",
+    "programado": "06:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-31",
+    "aeronave": "PS-BTC AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "511bb323-28fd-4c28-8b77-da0046fead5c",
+    "numero": "509612893",
+    "data": "2026-11-29",
+    "programado": "06:33",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "SADI",
+    "aeronave": "PS-CDT AW139",
+    "empresa": "CHC"
+   },
+   {
+    "id": "43851b38-0d3f-4464-81c7-0a0a86dcbc2d",
+    "numero": "509613185",
     "data": "2026-11-29",
     "programado": "06:35",
     "decolagem": "",
     "status": "Previsto",
-    "origem": "Jacarepaguá",
-    "destinos": "P-67 / P-69",
-    "aeronave": "PR-JKJ S-92A",
+    "origem": "Maricá",
+    "destinos": "NS44",
+    "aeronave": "PR-OHN AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "18638385-7a8f-42c0-bf43-a5063dd460fe",
+    "numero": "509614022",
+    "data": "2026-11-29",
+    "programado": "06:35",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "NS60",
+    "aeronave": "PR-JHH AW139",
     "empresa": "Líder"
    },
    {
@@ -121316,6 +121376,42 @@
     "empresa": "Omni"
    },
    {
+    "id": "784016a6-cf20-4513-b4a6-15ae8e4b43ed",
+    "numero": "509613819",
+    "data": "2026-11-29",
+    "programado": "06:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-77",
+    "aeronave": "PR-CGN AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "ce08ef8a-3b3d-4509-a30f-84af32912b28",
+    "numero": "509613973",
+    "data": "2026-11-29",
+    "programado": "06:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-77",
+    "aeronave": "PR-OOA AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "6883c4e2-c259-4819-a952-5d6e5899884b",
+    "numero": "509613998",
+    "data": "2026-11-29",
+    "programado": "06:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "FPAD",
+    "aeronave": "PR-OHA AW139",
+    "empresa": "Omni"
+   },
+   {
     "id": "44f943a2-dbbf-4096-94bf-72109ec91d65",
     "numero": "509614564",
     "data": "2026-11-29",
@@ -121340,6 +121436,18 @@
     "empresa": "Omni"
    },
    {
+    "id": "ed94a0ca-3aae-46fd-9a70-d1af43d6de5d",
+    "numero": "509613712",
+    "data": "2026-11-29",
+    "programado": "06:45",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Jacarepaguá",
+    "destinos": "P-67 / P-69",
+    "aeronave": "PR-JAR S-92A",
+    "empresa": "Líder"
+   },
+   {
     "id": "b6cd2202-145c-49fe-9476-e0580cc787c3",
     "numero": "509613842",
     "data": "2026-11-29",
@@ -121350,6 +121458,30 @@
     "destinos": "FPMR",
     "aeronave": "PR-JAR S-92A",
     "empresa": "Líder"
+   },
+   {
+    "id": "a15861b7-c220-4a67-9c35-1a37da761c7e",
+    "numero": "509614013",
+    "data": "2026-11-29",
+    "programado": "06:45",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "NS51",
+    "aeronave": "PS-BTF AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "c9d0e99a-f763-469b-8a2e-8534094f1b00",
+    "numero": "509613595",
+    "data": "2026-11-29",
+    "programado": "06:50",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-79",
+    "aeronave": "PR-BGT S-92A",
+    "empresa": "CHC"
    },
    {
     "id": "23f08d99-6cb3-4f22-a34d-cab7b23a6db9",
@@ -121388,6 +121520,18 @@
     "empresa": "Omni"
    },
    {
+    "id": "05c55870-a618-49e2-9e53-e40217a53139",
+    "numero": "509613600",
+    "data": "2026-11-29",
+    "programado": "06:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-75",
+    "aeronave": "PR-OHF S-92A",
+    "empresa": "Omni"
+   },
+   {
     "id": "2bef3b2f-c8b1-455a-b82f-975f07edec03",
     "numero": "509613843",
     "data": "2026-11-29",
@@ -121400,6 +121544,30 @@
     "empresa": "Omni"
    },
    {
+    "id": "3fb4755c-69e5-4290-8e8f-ba5d784b5619",
+    "numero": "509614434",
+    "data": "2026-11-29",
+    "programado": "06:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-38",
+    "aeronave": "PS-BTH AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "3ddc148d-dfdb-41a5-a2da-c5c6ae651c77",
+    "numero": "509613596",
+    "data": "2026-11-29",
+    "programado": "07:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "UMPT",
+    "aeronave": "PR-CGE S-92A",
+    "empresa": "CHC"
+   },
+   {
     "id": "1060eb74-4ff9-474e-a11d-916537892c13",
     "numero": "509614084",
     "data": "2026-11-29",
@@ -121409,6 +121577,18 @@
     "origem": "Jacarepaguá",
     "destinos": "FPIT",
     "aeronave": "PR-OON AW189",
+    "empresa": "Omni"
+   },
+   {
+    "id": "f82b80b5-a65a-49d3-acd0-a7165c6f3f36",
+    "numero": "509614401",
+    "data": "2026-11-29",
+    "programado": "07:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "UMCP",
+    "aeronave": "PR-OHL AW139",
     "empresa": "Omni"
    },
    {
@@ -121443,7 +121623,7 @@
     "decolagem": "",
     "status": "Previsto",
     "origem": "Macaé",
-    "destinos": "PGP1",
+    "destinos": "PGP1 / FPCG",
     "aeronave": "PS-MSV S-92A",
     "empresa": "CHC"
    },
@@ -121472,6 +121652,18 @@
     "empresa": "CHC"
    },
    {
+    "id": "dea2c687-eacb-47d2-80ac-ef76a3e440d5",
+    "numero": "509614125",
+    "data": "2026-11-29",
+    "programado": "07:05",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS44",
+    "aeronave": "PR-OOA AW139",
+    "empresa": "Omni"
+   },
+   {
     "id": "53a40afe-9d87-4319-a7df-b00041c9aafa",
     "numero": "509614241",
     "data": "2026-11-29",
@@ -121494,6 +121686,18 @@
     "destinos": "UMMA",
     "aeronave": "PR-JAA S-92A",
     "empresa": "Líder"
+   },
+   {
+    "id": "89f3ae2e-8fdc-4478-a343-5abd7cf540b0",
+    "numero": "509613229",
+    "data": "2026-11-29",
+    "programado": "07:10",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS56",
+    "aeronave": "PR-BGB S-92A",
+    "empresa": "Omni"
    },
    {
     "id": "1c724b86-1112-44cd-aec2-a225efe76ab9",
@@ -121532,6 +121736,18 @@
     "empresa": "CHC"
    },
    {
+    "id": "98c86d8a-ef0a-463c-aced-3cc22b7415b9",
+    "numero": "509613719",
+    "data": "2026-11-29",
+    "programado": "07:15",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS43",
+    "aeronave": "PR-OOC AW139",
+    "empresa": "Omni"
+   },
+   {
     "id": "a89b9fd9-2f58-46fa-a8fb-4b7cdb15ab00",
     "numero": "509614216",
     "data": "2026-11-29",
@@ -121551,7 +121767,7 @@
     "decolagem": "",
     "status": "Previsto",
     "origem": "São Tomé",
-    "destinos": "UMPC / P-20",
+    "destinos": "UMPC",
     "aeronave": "PR-OTP H175",
     "empresa": "Omni"
    },
@@ -121566,6 +121782,18 @@
     "destinos": "FPMR",
     "aeronave": "PR-JBQ S-92A",
     "empresa": "Líder"
+   },
+   {
+    "id": "e416458a-ca75-42e4-8d77-bbda1ee1c25e",
+    "numero": "509613983",
+    "data": "2026-11-29",
+    "programado": "07:20",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS59",
+    "aeronave": "PR-CGK AW139",
+    "empresa": "CHC"
    },
    {
     "id": "71161e22-1e25-4d98-a95d-076337060a44",
@@ -121616,6 +121844,18 @@
     "empresa": "Omni"
    },
    {
+    "id": "214933cd-fc83-47a9-b31e-b584ecbd63d3",
+    "numero": "509613608",
+    "data": "2026-11-29",
+    "programado": "07:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "UMCP / P-68",
+    "aeronave": "PR-CGD S-92A",
+    "empresa": "CHC"
+   },
+   {
     "id": "4530dac2-20b8-4144-b09a-06e7edf2bfab",
     "numero": "509613669",
     "data": "2026-11-29",
@@ -121626,6 +121866,18 @@
     "destinos": "NS55",
     "aeronave": "PR-JHC AW139",
     "empresa": "Líder"
+   },
+   {
+    "id": "3a6c060c-b7e2-4ce8-a93e-083cb329cc97",
+    "numero": "509613849",
+    "data": "2026-11-29",
+    "programado": "07:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS28",
+    "aeronave": "PR-OTI AW139",
+    "empresa": "Omni"
    },
    {
     "id": "5380217b-9bdc-45c4-95dd-1439a18237a2",
@@ -121722,6 +121974,378 @@
     "destinos": "P-20 / P-53",
     "aeronave": "PR-OTQ H175",
     "empresa": "Omni"
+   },
+   {
+    "id": "896b36fc-e2dc-4922-bc6c-ea8fdd295169",
+    "numero": "509614629",
+    "data": "2026-11-29",
+    "programado": "08:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Vitória",
+    "destinos": "UMGR",
+    "aeronave": "PS-BTA AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "a6009866-1908-449c-94bb-f1846359879b",
+    "numero": "509614584",
+    "data": "2026-11-29",
+    "programado": "08:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-31",
+    "aeronave": "PS-BTC AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "4004090a-30db-4271-893a-812dc73e999b",
+    "numero": "509614585",
+    "data": "2026-11-29",
+    "programado": "09:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-25",
+    "aeronave": "PR-JBP S-92A",
+    "empresa": "Líder"
+   },
+   {
+    "id": "d933b946-7207-4f10-9fc0-96ea1642f85a",
+    "numero": "509614586",
+    "data": "2026-11-29",
+    "programado": "09:15",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "UMPC",
+    "aeronave": "PR-JHH AW139",
+    "empresa": "Líder"
+   },
+   {
+    "id": "f1510477-404a-4506-8137-d1ea09221566",
+    "numero": "509614670",
+    "data": "2026-11-29",
+    "programado": "09:15",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Vitória",
+    "destinos": "NS31",
+    "aeronave": "PR-OHB AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "520eaa0b-00a7-4c1c-9ea9-b412890a9327",
+    "numero": "509614565",
+    "data": "2026-11-29",
+    "programado": "09:25",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-18",
+    "aeronave": "PS-BTF AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "446a9ac9-6750-4059-8084-54fd0762be4e",
+    "numero": "509614606",
+    "data": "2026-11-29",
+    "programado": "09:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-52",
+    "aeronave": "PR-CPV S-92A",
+    "empresa": "CHC"
+   },
+   {
+    "id": "d30f299e-1d22-4677-bca8-a0a2b693e6c2",
+    "numero": "509614568",
+    "data": "2026-11-29",
+    "programado": "09:35",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-48",
+    "aeronave": "PR-JKM S-92A",
+    "empresa": "Líder"
+   },
+   {
+    "id": "cf628f72-ad83-4a49-90ac-814ecb721a61",
+    "numero": "509614628",
+    "data": "2026-11-29",
+    "programado": "09:35",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Macaé",
+    "destinos": "SS81",
+    "aeronave": "PS-CDV AW139",
+    "empresa": ""
+   },
+   {
+    "id": "aeb1ce43-ec7e-4360-bfd1-72a8c3190123",
+    "numero": "509614664",
+    "data": "2026-11-29",
+    "programado": "09:35",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Vitória",
+    "destinos": "UMGR",
+    "aeronave": "PS-BTL AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "b71ee775-5ca5-4e6f-8114-d0a7eafa6712",
+    "numero": "509614567",
+    "data": "2026-11-29",
+    "programado": "09:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "FPAN",
+    "aeronave": "PS-BTH AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "e96d8cef-17ee-4311-b2b4-8186aaf414f3",
+    "numero": "509614627",
+    "data": "2026-11-29",
+    "programado": "09:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Macaé",
+    "destinos": "PNA2",
+    "aeronave": "PS-BTO AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "821a6a9d-1461-4cfb-85f5-1ef66a2c9689",
+    "numero": "509614578",
+    "data": "2026-11-29",
+    "programado": "09:45",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "UMLI",
+    "aeronave": "PR-JAA S-92A",
+    "empresa": "Líder"
+   },
+   {
+    "id": "22d44b12-1f93-43af-9ee4-ce3de229993b",
+    "numero": "509614639",
+    "data": "2026-11-29",
+    "programado": "09:45",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Macaé",
+    "destinos": "SARU",
+    "aeronave": "PR-BGZ AW139",
+    "empresa": "CHC"
+   },
+   {
+    "id": "9d8223f5-0454-43d2-8498-9197f33b5bfa",
+    "numero": "509613772",
+    "data": "2026-11-29",
+    "programado": "09:50",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "UMPT",
+    "aeronave": "PR-OHK S-92A",
+    "empresa": "Omni"
+   },
+   {
+    "id": "10598d07-d2f9-4e85-83b4-98fddcc126f9",
+    "numero": "509614032",
+    "data": "2026-11-29",
+    "programado": "09:50",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "UMCP",
+    "aeronave": "PR-CGF S-92A",
+    "empresa": "CHC"
+   },
+   {
+    "id": "22d18b39-9632-4b64-962f-257f18262cf1",
+    "numero": "509614607",
+    "data": "2026-11-29",
+    "programado": "09:50",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "NS63",
+    "aeronave": "PR-CCG S-92A",
+    "empresa": "CHC"
+   },
+   {
+    "id": "c3164c2e-9e5c-491a-bc31-a905b943ab8d",
+    "numero": "509614587",
+    "data": "2026-11-29",
+    "programado": "09:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "UMMA",
+    "aeronave": "PR-JHE AW139",
+    "empresa": "Líder"
+   },
+   {
+    "id": "763251ef-22c6-4b09-917e-a57aeca283ab",
+    "numero": "509614615",
+    "data": "2026-11-29",
+    "programado": "09:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "FPGU",
+    "aeronave": "PR-OHA AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "6f03bd0e-589a-4d01-9caf-6e49ef51422c",
+    "numero": "509614083",
+    "data": "2026-11-29",
+    "programado": "10:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-79",
+    "aeronave": "PR-OOA AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "e4369467-c715-4865-9675-d875451f9371",
+    "numero": "509613972",
+    "data": "2026-11-29",
+    "programado": "10:05",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "FPAB",
+    "aeronave": "PR-OHN AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "f48368f9-ca97-4640-8b21-c81fd1f38e30",
+    "numero": "509613981",
+    "data": "2026-11-29",
+    "programado": "10:10",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS38",
+    "aeronave": "PR-CHT S-92A",
+    "empresa": "Omni"
+   },
+   {
+    "id": "ab7c5070-af95-4025-b85f-3fc14abb619c",
+    "numero": "509614622",
+    "data": "2026-11-29",
+    "programado": "10:10",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "UMVV",
+    "aeronave": "PR-OFH H175",
+    "empresa": "Omni"
+   },
+   {
+    "id": "44508275-119c-41a1-866f-beac1ac69c70",
+    "numero": "509614731",
+    "data": "2026-11-29",
+    "programado": "10:10",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Jacarepaguá",
+    "destinos": "UMCP / P-68",
+    "aeronave": "PR-JBE S-92A",
+    "empresa": "Líder"
+   },
+   {
+    "id": "7cefda6c-46e4-46c1-b96f-a53ca36b8d74",
+    "numero": "509613976",
+    "data": "2026-11-29",
+    "programado": "10:15",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "P-77 / P-78",
+    "aeronave": "PR-OHF S-92A",
+    "empresa": "Omni"
+   },
+   {
+    "id": "3c28be51-3899-48eb-b678-c843792a3412",
+    "numero": "509614643",
+    "data": "2026-11-29",
+    "programado": "10:15",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "UMCP",
+    "aeronave": "PR-OHL AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "c7a2b78a-1b71-4c47-b948-9cf479cfe58f",
+    "numero": "509614385",
+    "data": "2026-11-29",
+    "programado": "10:20",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "FPAT",
+    "aeronave": "PR-OOC AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "fca741ea-9887-4de2-b84e-72acf60e2901",
+    "numero": "509613771",
+    "data": "2026-11-29",
+    "programado": "10:25",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Jacarepaguá",
+    "destinos": "FPIB",
+    "aeronave": "PR-OON AW189",
+    "empresa": "Omni"
+   },
+   {
+    "id": "379dd0c7-0f99-4bc5-b72d-5e34acc3bfba",
+    "numero": "509614215",
+    "data": "2026-11-29",
+    "programado": "10:25",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "UMTJ",
+    "aeronave": "PR-BGB S-92A",
+    "empresa": "Omni"
+   },
+   {
+    "id": "3cf9ae90-76ac-4057-8818-65c9e4021406",
+    "numero": "509613656",
+    "data": "2026-11-29",
+    "programado": "10:27",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Cabo Frio",
+    "destinos": "WAVE",
+    "aeronave": "PS-CDT AW139",
+    "empresa": "CHC"
+   },
+   {
+    "id": "3422f7d0-6351-4a74-8bec-7dfe416ab8d7",
+    "numero": "509613980",
+    "data": "2026-11-29",
+    "programado": "10:30",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Maricá",
+    "destinos": "NS58",
+    "aeronave": "PR-BGT S-92A",
+    "empresa": "CHC"
    }
   ]
  }
