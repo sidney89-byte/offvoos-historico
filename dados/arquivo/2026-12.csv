@@ -1,0 +1,12 @@
+data,numero,programado,decolagem,status,origem,destinos,aeronave,empresa,id
+2026-12-01,509615211,06:20,,Previsto,Vitória,MOP1,PR-OTX AW139,Omni,14d687fc-1f46-4c35-b7ce-a5decf2be732
+2026-12-01,509614386,06:30,,Previsto,Maricá,NS28,PR-CHT S-92A,Omni,cf08219c-3265-4b9f-801f-83ab4eeb411c
+2026-12-01,509614618,06:30,,Previsto,Cabo Frio,P-67,PR-BGU S-92A,CHC,dc4c2f80-9c72-498e-b663-cfa4b19bd9b9
+2026-12-01,509615685,06:30,,Previsto,São Tomé,P-43,PR-JKM S-92A,Líder,01bae5c9-0add-4976-bf5a-144cd7c4c173
+2026-12-01,509615271,06:33,,Previsto,Jacarepaguá,NS55,PR-JHC AW139,Líder,cc797a9b-f4ba-4e90-a0c8-ba72a77e6529
+2026-12-01,509615068,06:35,,Previsto,Cabo Frio,UMCP,PR-CGF S-92A,CHC,b16b4b6a-8a30-478e-aac2-dca8908c91a2
+2026-12-01,509615464,06:35,,Previsto,São Tomé,P-31,PR-JHH AW139,Líder,53e43a6a-a4ee-4a95-a94c-d7aa5d0e51a1
+2026-12-01,509614674,06:38,,Previsto,Jacarepaguá,NS61,PR-OOP H175,Omni,182ac503-df38-4653-9534-ac80772b4356
+2026-12-01,509615180,06:39,,Previsto,Cabo Frio,SAON,PS-CDT AW139,CHC,ecbc2f9a-c7cd-4913-8ab0-75a5a0a89457
+2026-12-01,509614385,06:40,,Previsto,Maricá,FPAT,PR-CGK AW139,CHC,133e6e83-aff6-4064-a043-3c47a1ddce77
+2026-12-01,509615573,06:40,,Previsto,São Tomé,P-55,PR-CCG S-92A,CHC,6568c0fd-a9ad-475b-92ed-fd52762fc69b
