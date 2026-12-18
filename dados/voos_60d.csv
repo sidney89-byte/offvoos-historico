@@ -1,4 +1,5 @@
 data,numero,programado,decolagem,status,origem,destinos,aeronave,empresa,id
+2026-12-19,509624095,08:40,,Previsto,Vitória,P-57,PS-BTL AW139,Bristow,ecdd566c-5a78-409e-829d-359297b571ad
 2026-12-19,509623995,08:20,,Previsto,São Tomé,NS60 / UMMA,PR-OTQ H175,Omni,c364a195-433d-4644-b612-3584310d6ae1
 2026-12-19,509623778,08:00,,Previsto,Jacarepaguá,P-71,PR-OOL S-92A,Omni,fbf0d144-86a6-4ee5-a0d4-83535ccffb38
 2026-12-19,509623777,07:50,,Previsto,Jacarepaguá,PMLZ1,PR-OHJ AW139,Omni,02d16068-5c1f-4e22-bf17-907ddfd56962
@@ -33,7 +34,7 @@ data,numero,programado,decolagem,status,origem,destinos,aeronave,empresa,id
 2026-12-19,509623650,07:00,,Previsto,Maricá,UMPT,PR-BGB S-92A,Omni,177dcadc-3284-4e2c-b240-5a70750ea209
 2026-12-19,509624372,06:55,,Previsto,Maricá,P-75,PR-CGW AW139,CHC,fa9bc650-ba4f-40e1-bbcd-8feab569ce23
 2026-12-19,509624121,06:55,,Previsto,Macaé,FPCG,PS-BTK AW139,Bristow,144efd7f-8cdd-4a56-8724-ca3e671fc8f7
-2026-12-19,509623894,06:55,,Previsto,São Tomé,P-53 / P-47,PR-OTS H175,Omni,93ad2e76-7239-47a0-bbfa-584a18d5233a
+2026-12-19,509623894,06:55,,Previsto,São Tomé,P-47 / P-53,PR-OTS H175,Omni,93ad2e76-7239-47a0-bbfa-584a18d5233a
 2026-12-19,509623798,06:55,,Previsto,Cabo Frio,SKRE,PS-BTP AW139,Bristow,a08b4fe8-e161-4ca8-9f07-cd8ad93e91cb
 2026-12-19,509623205,06:55,,Previsto,Jacarepaguá,FPSA,PR-OHI S-92A,Omni,8382a4f6-b5c2-4dd5-b233-c63b5f47d358
 2026-12-19,509624101,06:50,,Previsto,Macaé,PNA2,PS-BTO AW139,Bristow,6b5a1515-c8ec-4750-9051-e34a42405676

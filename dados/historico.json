@@ -125321,7 +125321,7 @@
   ]
  },
  "2026-12-19": {
-  "coletado_em": "2026-12-18T20:47-03:00",
+  "coletado_em": "2026-12-18T20:59-03:00",
   "voos": [
    {
     "id": "9fe49000-aaec-4d67-adf4-65fd52a338ab",
@@ -125619,7 +125619,7 @@
     "decolagem": "",
     "status": "Previsto",
     "origem": "São Tomé",
-    "destinos": "P-53 / P-47",
+    "destinos": "P-47 / P-53",
     "aeronave": "PR-OTS H175",
     "empresa": "Omni"
    },
@@ -126030,6 +126030,18 @@
     "destinos": "NS60 / UMMA",
     "aeronave": "PR-OTQ H175",
     "empresa": "Omni"
+   },
+   {
+    "id": "ecdd566c-5a78-409e-829d-359297b571ad",
+    "numero": "509624095",
+    "data": "2026-12-19",
+    "programado": "08:40",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Vitória",
+    "destinos": "P-57",
+    "aeronave": "PS-BTL AW139",
+    "empresa": "Bristow"
    }
   ]
  }
