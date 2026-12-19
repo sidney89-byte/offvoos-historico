@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masmorra da Trairagem</title>
+<meta name="description" content="Jogo de cartas de humor para 2 a 6 amigos, cada um no seu celular. Abra portas, enfrente monstros, rogue pragas e seja o primeiro a chegar ao nível 10. Sem cadastro.">
+<meta property="og:title" content="Masmorra da Trairagem">
+<meta property="og:description" content="Abra portas, enfrente boletos e traia seus amigos. Jogo de cartas para jogar em grupo pelo celular, sem cadastro.">
+<meta name="theme-color" content="#1c1533">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar"><div id="barin"><button class="ghost" data-ui="rules">Como jogar</button><span class="grow"></span></div></header>
+
+  <main id="home" class="screen on">
+    <div class="hero">
+      <div class="fan" id="fan" aria-hidden="true">
+        <div class="card t-monster f1"><span class="c-top"><span class="c-type">Monstro</span><b class="c-badge">Nv 8</b></span><span class="c-art">🧾</span><span class="c-name">Boleto Vencido</span></div>
+        <div class="card t-item f2"><span class="c-top"><span class="c-type">Mão</span><b class="c-badge">+3</b></span><span class="c-art">🩴</span><span class="c-name">Chinelo Voador</span></div>
+        <div class="card t-praga f3"><span class="c-top"><span class="c-type">Praga</span></span><span class="c-art">🧿</span><span class="c-name">Mau-Olhado da Vizinha</span></div>
+      </div>
+      <h1>Masmorra da <em>Trairagem</em></h1>
+      <p class="tag">Abra portas, enfrente boletos e traia seus amigos antes que eles traiam você. O primeiro a chegar ao nível 10 vence.</p>
+    </div>
+
+    <form id="who" class="panel" autocomplete="off">
+      <label for="name">Seu nome na masmorra</label>
+      <input id="name" maxlength="14" placeholder="Ex.: Sidão, o Terrível" enterkeyhint="done">
+      <div id="avs" class="avs" role="radiogroup" aria-label="Avatar"></div>
+    </form>
+
+    <div class="panel actions">
+      <button id="b-create" class="btn gold" data-ui="create">Criar sala para amigos</button>
+      <form id="joinf" class="joinrow">
+        <label for="code" class="sr">Código da sala</label>
+        <input id="code" maxlength="8" placeholder="Código" autocapitalize="characters" autocomplete="off" enterkeyhint="go">
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+      <p id="netmsg" class="hint">Conectando ao multiplayer…</p>
+      <button class="btn line" data-ui="local">Treinar contra bots</button>
+    </div>
+    <p class="foot"><span id="ncards">251</span> cartas únicas · 2 a 6 jogadores · partidas de 20 a 40 minutos</p>
+  </main>
+
+  <main id="lobby" class="screen"></main>
+
+  <main id="game" class="screen">
+    <div id="opps" class="opps"></div>
+    <div id="stage" class="stage"></div>
+    <div id="ticker" class="ticker"></div>
+    <div id="cta" class="cta"></div>
+    <div id="me" class="me"></div>
+  </main>
+</div>
+
+<div id="sheet" class="sheet" hidden></div>
+<div id="fxl" class="fxl" aria-live="polite"></div>
+<canvas id="confetti" class="confetti"></canvas>
+<script src="mqtt.min.js"></script>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
