@@ -3,6 +3,9 @@ import { openBroker } from './mqttdb.js';
 
 // O primeiro é o padrão; o segundo é reserva (salas criadas nele ganham um "2" no fim do código).
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+// Só para testes locais: ?broker=ws://localhost:PORTA troca o servidor (aceita apenas localhost).
+const dev = new URLSearchParams(location.search).get('broker');
+if (dev && /^ws:\/\/(localhost|127\.0\.0\.1):\d+(\/|$)/.test(dev)) BROKERS[0] = dev;
 const conns = {};
 let last = null;
 const conn = i => conns[i] || (conns[i] = openBroker(window.mqtt, BROKERS[i]).then(db => (last = db), e => { delete conns[i]; throw e; }));
