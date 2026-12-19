@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de conexão</title>
+<style>
+body { font: 15px/1.5 system-ui, sans-serif; background: #1c1533; color: #f3eefc; padding: 16px; max-width: 640px; margin: 0 auto; }
+h1 { font-size: 20px; } li { margin: 8px 0; } .ok { color: #57d98a; } .no { color: #ff4d6d; } code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Masmorra da Trairagem: teste de conexão</h1>
+<p>Esta página testa, desta rede, os servidores públicos que ligam os celulares numa sala.</p>
+<ul id="out"><li>Testando…</li></ul>
+<script src="mqtt.min.js"></script>
+<script>
+const URLS = ['wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const out = document.getElementById('out'); out.textContent = '';
+function test(url) {
+  const li = document.createElement('li'); li.textContent = url + ' … '; out.appendChild(li);
+  const t0 = Date.now(), topic = 'mdt1/diag/' + Math.random().toString(36).slice(2, 10);
+  const say = (ok, msg) => { const s = document.createElement('span'); s.className = ok ? 'ok' : 'no'; s.textContent = msg + ' (' + (Date.now() - t0) + ' ms) '; li.appendChild(s); };
+  if (!window.mqtt) return say(false, 'biblioteca MQTT não carregou');
+  let c, done = false;
+  try { c = mqtt.connect(url, { clientId: 'mdtd_' + Math.random().toString(36).slice(2, 10), connectTimeout: 8000, reconnectPeriod: 0 }); } catch (e) { return say(false, 'erro: ' + e.message); }
+  const end = (ok, msg) => { if (done) return; done = true; say(ok, msg); try { c.end(true); } catch (e) {} };
+  setTimeout(() => end(false, 'sem resposta'), 12000);
+  c.on('error', e => end(false, 'erro: ' + (e && e.message || e)));
+  c.on('close', () => end(false, 'conexão fechada'));
+  c.on('connect', () => {
+    say(true, 'conectou');
+    c.subscribe(topic, { qos: 1 }, err => { if (err) return end(false, 'não assinou'); c.publish(topic, JSON.stringify({ t: Date.now() }), { qos: 1, retain: true }); });
+  });
+  c.on('message', (t, p) => { if (t === topic) end(true, 'enviou e recebeu ' + p.length + ' bytes: funciona'); });
+}
+URLS.forEach(test);
+</script>
+</body>
+</html>
