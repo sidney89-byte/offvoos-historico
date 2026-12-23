@@ -6,7 +6,7 @@ Jogo de cartas de humor para 2 a 6 amigos, cada um no seu celular. Sem cadastro:
 - `cards.js`: as 251 cartas; `art.json`: uma ilustração vetorial por carta
 - `engine.js`: regras e bots; `events.js`: eventos das rodadas
 - `gfx.js`: personagens, porta, baú, cenário e ícones; `sfx.js`: sons sintetizados
-- `net.js`, `platform.js`, `mqttdb.js`: salas online. O estado da sala trafega por um broker MQTT público e gratuito (EMQX; reserva: HiveMQ), sem garantia de disponibilidade. Não envie nada sensível: quem souber o código da sala consegue ler as mensagens.
+- `net.js`, `platform.js`, `mqttdb.js`: salas online. O estado da sala trafega por um broker MQTT público e gratuito (HiveMQ; reserva: EMQX), sem garantia de disponibilidade. Não envie nada sensível: quem souber o código da sala consegue ler as mensagens.
 - `mqtt.min.js`: biblioteca MQTT.js (licença MIT, ver `mqtt.LICENSE.md`)
 
 Este ramo (`masmorra-site`) é independente do restante do repositório.
