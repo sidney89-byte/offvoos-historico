@@ -1,10 +1,11 @@
 // Masmorra da Trairagem — motor de regras (sem DOM; roda no navegador e no Node).
 import { CARDS, DECK, C, effText } from './cards.js';
+import { EVENTS } from './events.js';
 
 export const MAXP = 6, WIN = 10;
-export const EMOTES = ['😂', '😈', '😭', '🙏', '👏', '🤡', '🔥', '💤', 'Confia!', 'Traíra!', 'Socorro!', 'Chora mais', 'Foi mal 😇', 'Vai dar ruim', 'Eu avisei', 'Boa!'];
-export const AVATARS = ['🧙', '🦸', '🧛', '🧜', '🥷', '🤠', '👽', '🤖', '🐸', '🦊', '🐙', '🦄'];
-const BOT_NAMES = ['Zé da Masmorra', 'Dona Encrenca', 'Tonho Traíra', 'Bia Bugada', 'Seu Madruga-Dor', 'Kika Caótica', 'Juca Pilhagem', 'Nina Ninja'];
+export const EMOTES = ['😂', '😈', '😭', '🙏', '👏', '🤡', '🔥', '💤', 'Confia!', 'Traíra!', 'Socorro!', 'Chora mais', 'Foi mal 😇', 'Vai dar ruim', 'Eu avisei', 'Boa!', 'Nem doeu', 'Era brincadeira', 'Anotado.', 'Cadê o VAR?', 'Respeita!', 'Aceito Pix'];
+export const AVATARS = ['vo', 'panela', 'insonia', 'capi', 'ninja', 'micro', 'osso', 'ogra', 'gato', 'et', 'galinha', 'cacto'];
+const BOT_NAMES = ['Zé da Masmorra', 'Dona Encrenca', 'Tonho Traíra', 'Bia Bugada', 'Seu Azarildo', 'Kika Caótica', 'Juca Pilhagem', 'Nina Ninja'];
 
 const rnd = n => Math.floor(Math.random() * n);
 const d6 = () => 1 + rnd(6);
@@ -16,8 +17,16 @@ export function newGame(code, host) {
   return {
     code, host, phase: 'lobby', v: 0, t: 0, players: [], turn: 0, step: 'start',
     door: [], loot: [], dDoor: [], dLoot: [], combat: null, prompt: null, shown: null,
-    log: [], fx: [], fxn: 0, acks: {}, since: 0, botAt: 0, winner: null, round: 0,
+    log: [], fx: [], fxn: 0, acks: {}, since: 0, botAt: 0, winner: null, round: 0, ev: null, lastEv: null,
   };
+}
+
+// Completa partidas salvas por uma versão anterior do jogo.
+export function migrate(S) {
+  for (const p of S.players) { p.gr = p.gr || []; p.st = p.st || newStats(); if (!AVATARS.includes(p.av)) p.av = pick(AVATARS); }
+  if (S.combat) { S.combat.foes = S.combat.foes || {}; S.combat.rv = S.combat.rv || {}; }
+  if (S.ev === undefined) S.ev = S.lastEv = null;
+  return S;
 }
 
 // ---------- consultas ----------
@@ -35,6 +44,16 @@ export function itemBonus(p, it) {
   return d.b + (d.bi && has(p, d.bi.key) ? d.bi.b : 0);
 }
 export const power = p => p.lvl + p.items.reduce((s, it) => s + itemBonus(p, it), 0);
+// Bônus de uma carta de uso único agora (o Dia Nacional da Trairagem aumenta).
+export const shotB = (S, d) => d.b + (S.ev === 'traira' ? 2 : 0);
+// Moedas por nível no Brechó.
+export const lvlCost = S => (S.ev === 'liquida' ? 700 : 1000);
+// Vestir este item deixa o jogador mais forte?
+export function upgrade(p, cid) {
+  if (C(cid).t !== 'item') return false;
+  const q = canEquip(p, cid, false);
+  return q.ok && itemBonus(p, { c: cid }) > q.rep.reduce((s, it) => s + itemBonus(p, it), 0);
+}
 export const goldOf = (p, cid) => { const d = C(cid); return d.gold ? Math.round(d.gold * (has(p, 'goblin') ? 1.5 : 1)) : 0; };
 
 function log(S, m) { S.log.push(m); if (S.log.length > 60) S.log.splice(0, S.log.length - 60); }
@@ -47,6 +66,16 @@ function draw(S, deck) {
 }
 function discard(S, cid) { if (cid) S[C(cid).d === 'door' ? 'dDoor' : 'dLoot'].push(cid); }
 const take = (arr, v) => { const i = arr.indexOf(v); if (i < 0) return false; arr.splice(i, 1); return true; };
+
+// ---------- rancor e falas ----------
+// Quem te sacaneia fica anotado: +3 contra a pessoa no próximo combate dela.
+function grudge(S, p, id) {
+  if (!p || p.id === id || p.gr.includes(id) || !P(S, id)) return;
+  p.gr.push(id); fx(S, { k: 'grudge', pid: p.id, to: id });
+}
+// Registra que p atrapalhou o combate de outra pessoa.
+function foe(S, p) { const c = S.combat; if (c && p.id !== c.f && p.id !== c.h) { c.foes[p.id] = 1; p.st.tr++; } }
+const say = (S, p, opts, prob = 0.5) => { if (p && p.bot && Math.random() < prob) fx(S, { k: 'emote', pid: p.id, e: pick(opts) }); };
 
 // ---------- equipar ----------
 export function canEquip(p, cid, cheat) {
@@ -103,6 +132,7 @@ function loseHand(S, p, n) {
   if (out.length) { log(S, `${p.name} descartou ${out.length} carta${out.length > 1 ? 's' : ''} da mão.`); fx(S, { k: 'lose', pid: p.id, n: out.length }); }
 }
 function die(S, p) {
+  p.st.mo++;
   log(S, `💀 ${p.name} MORREU! Os amigos fazem a limpa no defunto.`);
   fx(S, { k: 'die', pid: p.id });
   const pool = shuffle([...p.items.map(it => it.c), ...p.hand]);
@@ -163,8 +193,9 @@ function doEff(S, p, eff) {
   }
 }
 
-function landCurse(S, tgt, cid) {
+function landCurse(S, tgt, cid, by) {
   const d = C(cid);
+  tgt.st.pr++; if (by) grudge(S, tgt, by);
   log(S, `🧿 ${d.n} pegou em ${tgt.name}: ${effText(d.fx)}.`);
   for (const eff of d.fx) doEff(S, tgt, eff);
   discard(S, cid);
@@ -184,15 +215,16 @@ function curse(S, tgt, cid, src, now) {
     if (ok) { log(S, `🌿 ${tgt.name} se benzeu e a praga não pegou.`); discard(S, cid); return; }
   }
   if (!S.prompt && tgt.hand.some(c => C(c).t === 'sal')) {
-    S.prompt = { k: 'sal', pid: tgt.id, c: cid, until: now + 12000 };
+    S.prompt = { k: 'sal', pid: tgt.id, c: cid, by: src ? src.id : null, until: now + 14000 };
     return;
   }
-  landCurse(S, tgt, cid);
+  landCurse(S, tgt, cid, src && src.id);
+  if (src) say(S, tgt, [2, 5, 18, 19], 0.6);
 }
 
 // ---------- combate ----------
 function startCombat(S, p, cid, now) {
-  S.combat = { f: p.id, h: null, share: 0, ms: [{ c: cid, mods: [], b: 0 }], hb: 0, shots: [], ask: null, offers: {}, passed: {}, until: null, min: 0, stage: 'fight', fb: 0, auto: false, spell: {}, bm: {}, n: 0 };
+  S.combat = { f: p.id, h: null, share: 0, ms: [{ c: cid, mods: [], b: 0 }], hb: 0, shots: [], ask: null, offers: {}, passed: {}, until: null, min: 0, stage: 'fight', fb: 0, auto: false, spell: {}, foes: {}, rv: {}, bm: {}, n: 0 };
   S.step = 'combat'; S.shown = null;
   fx(S, { k: 'fight', pid: p.id, c: cid });
   log(S, `⚔️ ${p.name} encara ${C(cid).n} (nível ${C(cid).lv}).`);
@@ -220,7 +252,7 @@ export function totals(S) {
   H('Cartas a favor', c.hb);
   const msOut = c.ms.map(m => {
     const d = C(m.c);
-    let v = d.lv + m.b + m.mods.reduce((s, x) => s + C(x).b, 0);
+    let v = d.lv + (S.ev === 'lua' ? 2 : 0) + m.b + m.mods.reduce((s, x) => s + C(x).b, 0);
     if (d.vs && heroes.some(p => has(p, d.vs.key))) v += d.vs.b;
     mon += v;
     return v;
@@ -233,6 +265,7 @@ export function treasureCount(S) {
   return c.ms.reduce((s, m) => {
     const d = C(m.c);
     let t = d.tr + m.mods.reduce((a, x) => a + (C(x).tr || 0), 0);
+    if (S.ev === 'lua') t++;
     if (has(f, 'elfo') && d.lv >= 10) t++;
     if (has(f, 'orc') && d.lv <= 4) t++;
     return s + Math.max(1, t);
@@ -252,13 +285,15 @@ function endCombat(S, now) {
 }
 export function fleeBonus(S, p, md) {
   const c = S.combat;
-  return (has(p, 'elfo') ? 1 : 0) + p.items.reduce((s, it) => s + (C(it.c).flee || 0), 0) + (c ? c.fb : 0) + debSum(p, 'flee') + (md.fleeMod || 0);
+  return (has(p, 'elfo') ? 1 : 0) + p.items.reduce((s, it) => s + (C(it.c).flee || 0), 0) + (c ? c.fb : 0) + debSum(p, 'flee') + (md.fleeMod || 0) + (S.ev === 'sexta' ? 2 : 0);
 }
 function resolveFlee(S, now) {
   const c = S.combat;
   const parts = [c.f, c.h].filter(Boolean).map(id => P(S, id));
   log(S, `🏃 ${parts.map(p => p.name).join(' e ')} ${parts.length > 1 ? 'tentam' : 'tenta'} fugir!`);
   for (const p of parts) {
+    p.st.fg++;
+    for (const id of Object.keys(c.foes)) grudge(S, p, id);
     for (const m of c.ms) {
       const md = C(m.c);
       if (c.auto) { continue; }
@@ -266,11 +301,17 @@ function resolveFlee(S, now) {
       if (has(p, 'capivarino') && md.lv <= 5) { log(S, `${p.name} sai de boa de ${md.n}.`); continue; }
       const r = d6(), b = fleeBonus(S, p, md), ok = r + b >= 5;
       fx(S, { k: 'dice', pid: p.id, r, b, ok, why: `Fuga de ${md.n}` });
-      if (ok) { log(S, `${p.name} escapou de ${md.n} (dado ${r}${b ? sgn(b) : ''}).`); continue; }
+      if (ok) {
+        log(S, `${p.name} escapou de ${md.n} (dado ${r}${b ? sgn(b) : ''}).`);
+        const x = r === 6 ? draw(S, 'loot') : null;   // 6 natural: fuga épica
+        if (x) { p.hand.push(x); log(S, `Fuga épica! ${p.name} ainda catou um tesouro no caminho.`); fx(S, { k: 'draw', pid: p.id, deck: 'loot', cs: [x], epic: 1 }); }
+        continue;
+      }
       log(S, `${p.name} não escapou de ${md.n} (dado ${r}${b ? sgn(b) : ''}): ${effText(md.bad)}.`);
       let dead = false;
       for (const eff of md.bad) if (doEff(S, p, eff) === 'dead') { dead = true; break; }
       if (dead) break;
+      say(S, p, [2, 6, 13, 16, 19], 0.35);
     }
   }
   if (c.auto) log(S, 'Saíram à francesa. Ninguém viu nada.');
@@ -290,6 +331,7 @@ function resolveWin(S, now) {
   if (h) for (let i = 0; i < c.share && mine.length; i++) theirs.push(mine.splice(rnd(mine.length), 1)[0]);
   if (h && has(h, 'bardo')) { const x = draw(S, 'loot'); if (x) theirs.push(x); }
   const b = f.lvl; f.lvl = Math.min(WIN, f.lvl + ups);
+  f.st.mt += c.ms.length; if (h) h.st.aj++;
   log(S, `🎉 ${f.name}${h ? ' e ' + h.name : ''} venceu ${c.ms.map(m => C(m.c).n).join(' e ')}! +${f.lvl - b} nível e ${mine.length} tesouro${mine.length === 1 ? '' : 's'}${h ? ` (${h.name} leva ${theirs.length})` : ''}.`);
   fx(S, { k: 'win', pid: f.id, h: h ? h.id : null, cs: mine, hs: theirs });
   if (f.lvl !== b) fx(S, { k: 'lvl', pid: f.id, d: f.lvl - b });
@@ -302,14 +344,33 @@ function resolveWin(S, now) {
   }
   f.hand.push(...mine); if (h) h.hand.push(...theirs);
   endCombat(S, now);
+  say(S, f, [4, 6, 15, 16, 20], 0.35);
   if (f.lvl >= WIN) gameOver(S, f); else if (h && h.lvl >= WIN) gameOver(S, h);
 }
 
+// A cada duas rodadas a masmorra apronta uma.
+function roundEvent(S) {
+  S.ev = null;
+  if (S.round % 2) return;
+  const lv = S.players.map(p => p.lvl), min = Math.min(...lv), max = Math.max(...lv);
+  const id = pick(Object.keys(EVENTS).filter(k => k !== S.lastEv && (min !== max || (k !== 'vaquinha' && k !== 'blitz'))));
+  S.ev = S.lastEv = id;
+  log(S, `${EVENTS[id].n}: ${EVENTS[id].x}`);
+  fx(S, { k: 'event', id });
+  const gain = (p, n) => { const cs = []; for (let i = 0; i < n; i++) { const x = draw(S, 'loot'); if (x) { p.hand.push(x); cs.push(x); } } fx(S, { k: 'draw', pid: p.id, deck: 'loot', cs }); };
+  if (id === 'pagamento') S.players.forEach(p => gain(p, 1));
+  if (id === 'vaquinha') S.players.filter(p => p.lvl === min).forEach(p => gain(p, 2));
+  if (id === 'blitz') S.players.filter(p => p.lvl === max).forEach(p => loseHand(S, p, 2));
+  if (id === 'apagao') {
+    const out = S.players.map(p => p.hand.length ? p.hand.splice(rnd(p.hand.length), 1)[0] : null);
+    out.forEach((x, i) => { if (!x) return; const to = S.players[(i + 1) % S.players.length]; to.hand.push(x); fx(S, { k: 'draw', pid: to.id, deck: C(x).d, cs: [x] }); });
+  }
+}
 function nextTurn(S, now) {
   const p = cur(S); if (p) p.auto = false;
   S.turn = (S.turn + 1) % S.players.length;
-  if (S.turn === 0) S.round++;
   S.step = 'start'; S.since = now; S.shown = null;
+  if (S.turn === 0) { S.round++; roundEvent(S); }
   fx(S, { k: 'turn', pid: cur(S).id });
 }
 
@@ -318,7 +379,8 @@ const need = (S, p) => (!p ? 'Você não está na partida' : S.phase !== 'play' 
 const freeStep = S => !S.combat && ['start', 'explored', 'end'].includes(S.step);
 const str = v => typeof v === 'string';
 const cleanName = n => (String(n || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14)) || 'Sem Nome';
-const mkPlayer = (id, name, av, bot) => ({ id, name: cleanName(name), av: AVATARS.includes(av) ? av : pick(AVATARS), bot: !!bot, lvl: 1, hand: [], items: [], cls: [], race: [], x2c: null, x2r: null, deb: [], auto: false });
+const newStats = () => ({ tr: 0, fg: 0, pr: 0, aj: 0, mt: 0, au: 0, mo: 0 });
+const mkPlayer = (id, name, av, bot) => ({ id, name: cleanName(name), av: AVATARS.includes(av) ? av : pick(AVATARS), bot: !!bot, lvl: 1, hand: [], items: [], cls: [], race: [], x2c: null, x2r: null, deb: [], auto: false, gr: [], st: newStats() });
 
 const ACT = {
   join(S, p, a, now, pid) {
@@ -333,7 +395,7 @@ const ACT = {
     if (S.players.length >= MAXP) return 'Sala cheia';
     const used = S.players.map(q => q.name);
     const name = BOT_NAMES.find(n => !used.includes(n)) || 'Bot ' + S.players.length;
-    S.players.push(mkPlayer('bot' + Math.random().toString(36).slice(2, 8), name, pick(AVATARS), true));
+    S.players.push(mkPlayer('bot' + Math.random().toString(36).slice(2, 8), name, pick(AVATARS.filter(x => !S.players.some(q => q.av === x))), true));
   },
   kick(S, p, a, now, pid) {
     if (pid !== S.host || S.phase !== 'lobby' || a.pid === pid) return 'Não dá';
@@ -345,17 +407,17 @@ const ACT = {
     if (S.players.length < 2) return 'Precisa de pelo menos 2 jogadores (adicione um bot)';
     S.door = shuffle([...DECK.door]); S.loot = shuffle([...DECK.loot]); S.dDoor = []; S.dLoot = [];
     for (const q of S.players) {
-      Object.assign(q, { lvl: 1, hand: [], items: [], cls: [], race: [], x2c: null, x2r: null, deb: [], auto: false });
+      Object.assign(q, { lvl: 1, hand: [], items: [], cls: [], race: [], x2c: null, x2r: null, deb: [], auto: false, gr: [], st: newStats() });
       for (let i = 0; i < 4; i++) q.hand.push(S.door.pop(), S.loot.pop());
     }
     S.phase = 'play'; S.turn = rnd(S.players.length); S.step = 'start'; S.since = now; S.winner = null;
-    S.combat = null; S.prompt = null; S.shown = null; S.round = 1; S.log = [];
+    S.combat = null; S.prompt = null; S.shown = null; S.round = 1; S.log = []; S.ev = null; S.lastEv = null;
     log(S, `A masmorra abriu! ${cur(S).name} começa.`);
     fx(S, { k: 'turn', pid: cur(S).id });
   },
   rematch(S, p, a, now, pid) {
     if (pid !== S.host || S.phase !== 'over') return 'Só o anfitrião, no fim da partida';
-    S.phase = 'lobby'; S.winner = null;
+    S.phase = 'lobby'; S.winner = null; S.ev = null;
     for (const q of S.players) { q.lvl = 1; q.hand = []; q.items = []; q.cls = []; q.race = []; q.x2c = q.x2r = null; q.deb = []; }
   },
   leave(S, p) {
@@ -375,6 +437,8 @@ const ACT = {
     const c = S.combat;
     if (c) { if (c.f === old) c.f = pid; if (c.h === old) c.h = pid; }
     if (S.prompt && S.prompt.pid === old) S.prompt.pid = pid;
+    if (c) for (const o of [c.foes, c.rv, c.passed, c.offers, c.spell]) if (old in o) { o[pid] = o[old]; delete o[old]; }
+    for (const q of S.players) q.gr = q.gr.map(x => (x === old ? pid : x));
     log(S, `${seat.name} assumiu um lugar na mesa.`);
   },
   emote(S, p, a) {
@@ -385,7 +449,7 @@ const ACT = {
     const e = need(S, p); if (e) return e;
     const c = cur(S);
     if (c.bot || c.auto) return;
-    if (now - S.since < 45000) return 'Calma, dê um tempinho pra pessoa pensar';
+    if (now - S.since < 30000) return 'Calma, dê um tempinho pra pessoa pensar';
     c.auto = true; log(S, `${c.name} dormiu no ponto. O piloto automático assumiu este turno.`);
   },
 
@@ -412,7 +476,7 @@ const ACT = {
     if (!isTurn(S, p) || S.step !== 'explored') return 'Agora não';
     const cid = draw(S, 'door'); if (cid) p.hand.push(cid);
     S.step = 'end'; S.since = now; S.shown = null;
-    fx(S, { k: 'draw', pid: p.id, deck: 'door' });
+    fx(S, { k: 'draw', pid: p.id, deck: 'door', cs: cid ? [cid] : [] });
     log(S, `${p.name} vasculhou a sala e guardou uma carta.`);
   },
   endTurn(S, p, a, now) {
@@ -445,13 +509,26 @@ const ACT = {
     const own = c => p.hand.includes(c) || p.items.some(it => it.c === c);
     if (!cs.length || !cs.every(c => own(c) && C(c).gold)) return 'Escolha itens com valor';
     const total = cs.reduce((s, c) => s + goldOf(p, c), 0);
-    const lv = Math.min(Math.floor(total / 1000), WIN - 1 - p.lvl);
-    if (total < 1000) return 'Precisa juntar pelo menos 1000 moedas';
+    const lv = Math.min(Math.floor(total / lvlCost(S)), WIN - 1 - p.lvl);
+    if (total < lvlCost(S)) return `Precisa juntar pelo menos ${lvlCost(S)} moedas`;
     if (lv < 1) return 'O último nível só matando monstro';
     for (const c of cs) { if (!take(p.hand, c)) { const it = p.items.find(i => i.c === c); take(p.items, it); } discard(S, c); }
-    p.lvl += lv; S.since = now;
+    p.lvl += lv; p.st.au += total; S.since = now;
+    fx(S, { k: 'sold', pid: p.id, g: total });
     fx(S, { k: 'lvl', pid: p.id, d: lv });
     log(S, `💰 ${p.name} vendeu ${cs.length} ite${cs.length > 1 ? 'ns' : 'm'} no Brechó por ${total} moedas e subiu ${lv} nível.`);
+  },
+  outfit(S, p) {
+    const e = need(S, p); if (e) return e;
+    if (inCombat(S, p)) return 'No meio da briga não dá';
+    let n = 0;
+    for (let i = 0; i < 30; i++) {
+      const best = p.hand.filter(x => upgrade(p, x)).sort((a, b) => itemBonus(p, { c: b }) - itemBonus(p, { c: a }))[0];
+      if (!best) break;
+      take(p.hand, best); equip(S, p, best, false); n++;
+    }
+    if (!n) return 'Você já está com o melhor que tem';
+    log(S, `${p.name} se equipou: força ${power(p)}.`);
   },
   unequip(S, p, a) {
     const e = need(S, p); if (e) return e;
@@ -520,13 +597,21 @@ const ACT = {
     const c = S.combat; if (!c || c.f !== p?.id) return 'Só quem está lutando decide fugir';
     resolveFlee(S, now);
   },
+  revenge(S, p) {
+    const c = S.combat; if (!c || !p) return 'Só em combate';
+    if (inCombat(S, p)) return 'Você está nessa briga';
+    if (!p.gr.includes(c.f)) return 'Você não guarda rancor dessa pessoa';
+    take(p.gr, c.f); c.ms[0].b += 3; c.rv[p.id] = 1; foe(S, p);
+    log(S, `${p.name} cobrou o rancor de ${P(S, c.f).name}: +3 para o monstro.`);
+    fx(S, { k: 'revenge', pid: p.id, to: c.f }); fx(S, { k: 'shot', pid: p.id, side: 'm', b: 3 }); interrupt(S);
+  },
   spell(S, p, a) {
     const c = S.combat; if (!c || !p) return 'Só em combate';
     if (!has(p, 'feiticeiro')) return 'Só Feiticeiro';
     if (c.spell[p.id]) return 'Você já usou o feitiço neste combate';
     if (!str(a.c) || !p.hand.includes(a.c)) return 'Escolha uma carta da mão para descartar';
     take(p.hand, a.c); discard(S, a.c); c.spell[p.id] = 1;
-    if (a.side === 'h') c.hb += 3; else { const m = c.ms[a.idx | 0] || c.ms[0]; m.b += 3; }
+    if (a.side === 'h') c.hb += 3; else { const m = c.ms[a.idx | 0] || c.ms[0]; m.b += 3; foe(S, p); }
     log(S, `📲 ${p.name} lançou um feitiço: +3 para ${a.side === 'h' ? 'os heróis' : 'o monstro'}.`);
     fx(S, { k: 'shot', pid: p.id, side: a.side === 'h' ? 'h' : 'm', b: 3 }); interrupt(S);
   },
@@ -535,7 +620,7 @@ const ACT = {
     S.prompt = null;
     const sal = a.use && p.hand.find(c => C(c).t === 'sal');
     if (sal) { take(p.hand, sal); discard(S, sal); discard(S, pr.c); log(S, `🧂 ${p.name} tomou um banho de sal grosso e cancelou ${C(pr.c).n}.`); fx(S, { k: 'sal', pid: p.id }); }
-    else landCurse(S, p, pr.c);
+    else landCurse(S, p, pr.c, pr.by);
   },
 };
 
@@ -562,21 +647,22 @@ const PLAY = {
     const c = S.combat; if (!c) return 'Só durante um combate';
     take(p.hand, a.c); c.shots.push(a.c);
     const side = a.side === 'h' ? 'h' : 'm';
-    if (side === 'h') c.hb += d.b; else (c.ms[a.idx | 0] || c.ms[0]).b += d.b;
-    log(S, `${p.name} jogou ${d.n}: +${d.b} para ${side === 'h' ? 'os heróis' : 'o monstro'}.`);
-    fx(S, { k: 'shot', pid: p.id, c: a.c, side, b: d.b }); interrupt(S);
+    const b = shotB(S, d);
+    if (side === 'h') c.hb += b; else { (c.ms[a.idx | 0] || c.ms[0]).b += b; foe(S, p); }
+    log(S, `${p.name} jogou ${d.n}: +${b} para ${side === 'h' ? 'os heróis' : 'o monstro'}.`);
+    fx(S, { k: 'shot', pid: p.id, c: a.c, side, b }); interrupt(S);
   },
   mod(S, p, a, d) {
     const c = S.combat; if (!c) return 'Só durante um combate';
     const m = c.ms[a.idx | 0] || c.ms[0];
-    take(p.hand, a.c); m.mods.push(a.c);
+    take(p.hand, a.c); m.mods.push(a.c); if (d.b > 0) foe(S, p);
     log(S, `${p.name} deixou ${C(m.c).n} "${d.n}" (${sgn(d.b)}).`);
     fx(S, { k: 'shot', pid: p.id, c: a.c, side: 'm', b: d.b }); interrupt(S);
   },
   primo(S, p, a) {
     const c = S.combat; if (!c) return 'Só durante um combate';
     if (!str(a.m) || !p.hand.includes(a.m) || C(a.m).t !== 'monster') return 'Você precisa de um monstro na mão';
-    useCard(S, p, a.c); take(p.hand, a.m); c.ms.push({ c: a.m, mods: [], b: 0 });
+    useCard(S, p, a.c); take(p.hand, a.m); c.ms.push({ c: a.m, mods: [], b: 0 }); foe(S, p);
     log(S, `👋 ${p.name} chamou ${C(a.m).n} pra briga!`);
     fx(S, { k: 'fight', pid: p.id, c: a.m, add: 1 }); interrupt(S);
   },
@@ -635,14 +721,14 @@ const PLAY = {
   vale(S, p, a) {
     if (!isTurn(S, p) || !freeStep(S)) return 'Só no seu turno, fora de combate';
     useCard(S, p, a.c);
-    for (let i = 0; i < 2; i++) { const x = draw(S, 'loot'); if (x) p.hand.push(x); }
-    log(S, `🎟️ ${p.name} trocou um vale por 2 cartas do Butim.`); fx(S, { k: 'draw', pid: p.id, deck: 'loot' });
+    const cs = [draw(S, 'loot'), draw(S, 'loot')].filter(Boolean); p.hand.push(...cs);
+    log(S, `🎟️ ${p.name} trocou um vale por 2 cartas do Butim.`); fx(S, { k: 'draw', pid: p.id, deck: 'loot', cs });
   },
   mapa(S, p, a) {
     if (!isTurn(S, p) || !freeStep(S)) return 'Só no seu turno, fora de combate';
     useCard(S, p, a.c);
-    for (let i = 0; i < 2; i++) { const x = draw(S, 'door'); if (x) p.hand.push(x); }
-    log(S, `🗺️ ${p.name} pegou um atalho e comprou 2 cartas da Masmorra.`); fx(S, { k: 'draw', pid: p.id, deck: 'door' });
+    const cs = [draw(S, 'door'), draw(S, 'door')].filter(Boolean); p.hand.push(...cs);
+    log(S, `🗺️ ${p.name} pegou um atalho e comprou 2 cartas da Masmorra.`); fx(S, { k: 'draw', pid: p.id, deck: 'door', cs });
   },
   despertador(S, p, a, d, now) {
     if (!isTurn(S, p) || S.step !== 'end') return 'Só no fim do seu turno';
@@ -675,7 +761,7 @@ function afterAction(S, now) {
   const c = S.combat;
   if (!c || S.phase !== 'play') return;
   if (c.stage === 'closing') {
-    if (!totals(S).win) { c.stage = 'fight'; c.until = null; c.passed = {}; return; }
+    if (!totals(S).win) { c.stage = 'fight'; c.until = null; c.passed = {}; say(S, P(S, c.f), [2, 5, 18, 19], 0.6); return; }
     const wait = S.players.filter(q => q.id !== c.f && q.id !== c.h && !isAuto(q));
     if (wait.every(q => c.passed[q.id])) c.until = Math.min(c.until, Math.max(now, c.min));
   }
@@ -702,8 +788,7 @@ function botPrep(S, p, now, end) {
   for (const cid of [...p.hand]) {
     const d = C(cid);
     if (d.t === 'item') {
-      const q = canEquip(p, cid, false);
-      if (q.ok && itemBonus(p, { c: cid }) > q.rep.reduce((s, it) => s + itemBonus(p, it), 0) && act(S, p, { k: 'play', c: cid }, now)) return true;
+      if (upgrade(p, cid) && act(S, p, { k: 'outfit' }, now)) return true;
     } else if (d.t === 'class' || d.t === 'race') {
       const arr = d.t === 'class' ? p.cls : p.race, cap = 1 + ((d.t === 'class' ? p.x2c : p.x2r) ? 1 : 0);
       if (arr.length < cap && !has(p, d.key) && act(S, p, { k: 'play', c: cid }, now)) return true;
@@ -724,8 +809,8 @@ function botPrep(S, p, now, end) {
   if (end && p.lvl < WIN - 1) {
     const junk = p.hand.filter(c => C(c).t === 'item');
     let tot = 0; const cs = [];
-    for (const c of junk) { cs.push(c); tot += goldOf(p, c); if (tot >= 1000) break; }
-    if (tot >= 1000 && act(S, p, { k: 'sell', cs }, now)) return true;
+    for (const c of junk) { cs.push(c); tot += goldOf(p, c); if (tot >= lvlCost(S)) break; }
+    if (tot >= lvlCost(S) && act(S, p, { k: 'sell', cs }, now)) return true;
   }
   return false;
 }
@@ -755,7 +840,7 @@ function botFight(S, f, now) {
   const need = T.mon - T.hero + (T.tie ? 0 : 1);
   const shots = f.hand.filter(x => C(x).t === 'shot').sort((a, b) => C(b).b - C(a).b);
   const weak = f.hand.filter(x => C(x).t === 'mod' && C(x).b < 0);
-  const sum = shots.reduce((s, x) => s + C(x).b, 0) + weak.reduce((s, x) => s - C(x).b, 0);
+  const sum = shots.reduce((s, x) => s + shotB(S, C(x)), 0) + weak.reduce((s, x) => s - C(x).b, 0);
   if (sum >= need) {
     if (weak.length) return act(S, f, { k: 'play', c: weak[0], idx: 0 }, now);
     return act(S, f, { k: 'play', c: shots[0], side: 'h' }, now);
@@ -790,9 +875,11 @@ function botStep(S, now) {
         const threat = f.lvl >= 6 || (f.lvl >= maxLvl(S) && f.lvl > b.lvl);
         if (Math.random() < (threat ? 0.85 : 0.25)) {
           const gap = T.hero - T.mon + (T.tie ? 1 : 0);
-          const cards = b.hand.filter(x => (C(x).t === 'shot') || (C(x).t === 'mod' && C(x).b > 0)).sort((x, y) => C(x).b - C(y).b);
-          const one = cards.find(x => C(x).b >= gap) || (threat && f.lvl >= 8 ? cards[cards.length - 1] : null);
-          if (one) { if (Math.random() < 0.5) act(S, b, { k: 'emote', e: pick([1, 5, 9, 11, 13]) }, now); return act(S, b, { k: 'play', c: one, side: 'm', idx: 0 }, now); }
+          if (b.gr.includes(c.f) && (gap <= 3 || Math.random() < 0.3)) { say(S, b, [1, 5, 18], 0.7); return act(S, b, { k: 'revenge' }, now); }
+          const val = x => (C(x).t === 'shot' ? shotB(S, C(x)) : C(x).b);
+          const cards = b.hand.filter(x => (C(x).t === 'shot') || (C(x).t === 'mod' && C(x).b > 0)).sort((x, y) => val(x) - val(y));
+          const one = cards.find(x => val(x) >= gap) || (threat && f.lvl >= 8 ? cards[cards.length - 1] : null);
+          if (one) { say(S, b, [1, 5, 11, 12, 13, 17], 0.6); return act(S, b, { k: 'play', c: one, side: 'm', idx: 0 }, now); }
         }
       }
     }
@@ -814,13 +901,14 @@ export function tick(S, now = Date.now()) {
     ch = true;
   }
   const tp = cur(S);
-  if (S.phase === 'play' && tp && !tp.bot && !tp.auto && S.since && now - S.since > 90000) {
-    tp.auto = true; ch = true;
+  if (S.phase === 'play' && tp && !tp.bot && !tp.auto && S.since && now - S.since > (tp.afk ? 8000 : 75000)) {
+    tp.auto = true; tp.afk = true;   // sumiu uma vez: nas próximas ninguém espera tanto, até a pessoa mexer em algo ch = true;
     log(S, `${tp.name} sumiu por um tempo. O piloto automático joga este turno.`);
   }
   if (S.phase === 'play' && now >= S.botAt) {
     if (botStep(S, now)) { ch = true; afterAction(S, now); }
-    S.botAt = now + 750 + rnd(650);
+    // arrumar a mochila é rápido; briga e porta merecem suspense
+    S.botAt = now + (!S.combat && (S.step === 'start' || S.step === 'end') ? 420 + rnd(350) : 850 + rnd(650));
   }
   return ch;
 }
@@ -853,8 +941,8 @@ export function cardActions(S, pid, cid) {
     case 'faztudo': case 'mestico': go('Usar'); break;
     case 'shot':
       if (!c) { no('Só durante um combate'); break; }
-      go(`+${d.b} para os heróis`, { side: 'h' }, { tone: 'good' });
-      c.ms.forEach((m, i) => go(`+${d.b} para ${C(m.c).n}`, { side: 'm', idx: i }, { tone: 'bad' }));
+      go(`+${shotB(S, d)} para os heróis`, { side: 'h' }, { tone: 'good' });
+      c.ms.forEach((m, i) => go(`+${shotB(S, d)} para ${C(m.c).n}`, { side: 'm', idx: i }, { tone: 'bad' }));
       break;
     case 'mod':
       if (!c) { no('Só durante um combate'); break; }

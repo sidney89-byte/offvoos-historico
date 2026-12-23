@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masmorra da Trairagem</title>
-<meta name="description" content="Jogo de cartas de humor para 2 a 6 amigos, cada um no seu celular. Abra portas, enfrente monstros, rogue pragas e seja o primeiro a chegar ao nível 10. Sem cadastro.">
+<meta name="description" content="Jogo de cartas de humor para 2 a 6 amigos, cada um no seu celular. Abra portas, enfrente monstros, guarde rancor e seja o primeiro a chegar ao nível 10. Sem cadastro.">
 <meta property="og:title" content="Masmorra da Trairagem">
 <meta property="og:description" content="Abra portas, enfrente boletos e traia seus amigos. Jogo de cartas para jogar em grupo pelo celular, sem cadastro.">
-<meta name="theme-color" content="#1c1533">
+<meta name="theme-color" content="#140d29">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,39 +20,38 @@
 
   <main id="home" class="screen on">
     <div class="hero">
-      <div class="fan" id="fan" aria-hidden="true">
-        <div class="card t-monster f1"><span class="c-top"><span class="c-type">Monstro</span><b class="c-badge">Nv 8</b></span><span class="c-art">🧾</span><span class="c-name">Boleto Vencido</span></div>
-        <div class="card t-item f2"><span class="c-top"><span class="c-type">Mão</span><b class="c-badge">+3</b></span><span class="c-art">🩴</span><span class="c-name">Chinelo Voador</span></div>
-        <div class="card t-praga f3"><span class="c-top"><span class="c-type">Praga</span></span><span class="c-art">🧿</span><span class="c-name">Mau-Olhado da Vizinha</span></div>
-      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
       <h1>Masmorra da <em>Trairagem</em></h1>
-      <p class="tag">Abra portas, enfrente boletos e traia seus amigos antes que eles traiam você. O primeiro a chegar ao nível 10 vence.</p>
+      <p class="tag">Abra portas, enfrente boletos e traia seus amigos. O primeiro a chegar ao nível 10 vence.</p>
     </div>
 
     <form id="who" class="panel" autocomplete="off">
-      <label for="name">Seu nome na masmorra</label>
-      <input id="name" maxlength="14" placeholder="Ex.: Sidão, o Terrível" enterkeyhint="done">
-      <div id="avs" class="avs" role="radiogroup" aria-label="Avatar"></div>
+      <div class="whorow">
+        <span id="bigav"></span>
+        <div><label for="name">Seu nome na masmorra</label><input id="name" maxlength="14" enterkeyhint="done"></div>
+      </div>
+      <div id="avs" class="avs" role="radiogroup" aria-label="Personagem"></div>
     </form>
 
     <div class="panel actions">
-      <button id="b-create" class="btn gold" data-ui="create">Criar sala para amigos</button>
+      <button id="b-create" class="btn gold big" data-ui="create">Criar sala para amigos</button>
       <form id="joinf" class="joinrow">
         <label for="code" class="sr">Código da sala</label>
         <input id="code" maxlength="8" placeholder="Código" autocapitalize="characters" autocomplete="off" enterkeyhint="go">
         <button class="btn" type="submit">Entrar</button>
       </form>
       <p id="netmsg" class="hint">Conectando ao multiplayer…</p>
-      <button class="btn line" data-ui="local">Treinar contra bots</button>
+      <div class="row"><button class="btn line sm" data-ui="local">Treinar contra bots</button><button class="btn line sm" data-ui="album">Álbum de cartas</button></div>
     </div>
-    <p class="foot"><span id="ncards">251</span> cartas únicas · 2 a 6 jogadores · partidas de 20 a 40 minutos</p>
+    <p class="foot"><span id="ncards">251</span> cartas ilustradas · 2 a 6 jogadores · 20 a 40 minutos</p>
   </main>
 
   <main id="lobby" class="screen"></main>
 
   <main id="game" class="screen">
     <div id="opps" class="opps"></div>
-    <div id="stage" class="stage"></div>
+    <div id="track" class="track" aria-label="Corrida até o nível 10"></div>
+    <div class="hall"><div id="scene" class="scene"></div><div id="stage" class="stage"></div></div>
     <div id="ticker" class="ticker"></div>
     <div id="cta" class="cta"></div>
     <div id="me" class="me"></div>

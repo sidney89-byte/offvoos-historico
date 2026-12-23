@@ -1,7 +1,7 @@
 // Masmorra da Trairagem — sessão de jogo: local (bots) ou online (sala com código).
 // Online: um dos aparelhos com permissão de escrita "processa" a partida (guarda um
 // arrendamento curto no banco); os outros mandam jogadas e recebem o estado ao vivo.
-import { newGame, apply, tick, P } from './engine.js';
+import { newGame, apply, tick, P, migrate } from './engine.js';
 
 const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join('');
@@ -14,6 +14,7 @@ export class Session {
   constructor(o) {
     this.db = o.db || null; this.room = o.room || null; this.pid = o.pid;
     this.onState = o.onState || (() => {});
+    this.busy = o.busy || (() => false);   // a tela ainda está animando? os bots esperam
     this.stepMs = o.stepMs || 350; this.leaseMs = o.leaseMs || 5000; this.ttlMs = o.ttlMs || 16000;
     this.tab = Math.random().toString(36).slice(2, 8);
     this.gen = 0; this.reset();
@@ -41,7 +42,7 @@ export class Session {
   // ---------- local ----------
   startLocal({ name, av, bots = 3, state = null }) {
     this.stop(); this.mode = 'local'; this.code = 'local'; this.loaded = true;
-    if (state) this.S = state;
+    if (state) this.S = migrate(state);
     else {
       const S = this.S = newGame('local', this.pid), now = Date.now();
       apply(S, this.pid, { k: 'join', name, av }, now);
@@ -193,6 +194,7 @@ export class Session {
   step() {
     const S = this.S; if (!S) return;
     const now = Date.now();
+    if ((this.mode === 'local' || this.isProc) && this.busy()) S.botAt = Math.max(S.botAt || 0, now + 450);
     if (this.mode === 'local') { if (tick(S, now)) this.emit(); return; }
     if (!this.isProc) { if (this.q.length && now - this.q[0].n > 9000 && !this._warned) { this._warned = true; this.emit(); } if (!this.q.length) this._warned = false; return; }
     if (now > this.leaseUntil - 3000) { this.isProc = false; this.emit(); this.lease(); return; }
@@ -202,6 +204,7 @@ export class Session {
         const q = src[pid]; if (!Array.isArray(q) || pid === this.pid) continue;
         let ack = S.acks[pid] || 0;
         const items = q.filter(x => x && typeof x.n === 'number' && x.n > ack && x.a && typeof x.a === 'object').sort((a, b) => a.n - b.n).slice(0, 30);
+        if (items.length) this.here(pid);
         for (const it of items) { apply(S, pid, it.a, now); ack = it.n; ch = true; }
         if (items.length) S.acks[pid] = ack;
       }
@@ -209,6 +212,7 @@ export class Session {
     if (tick(S, now)) ch = true;
     if (ch) this.changed();
   }
+  here(pid) { const p = P(this.S, pid); if (p) p.afk = false; }   // a pessoa está viva
   changed() {
     this.S.v++; this.S.t = Date.now();
     this.emit();
@@ -217,7 +221,7 @@ export class Session {
   send(a) {
     if (!this.S) return;
     const now = Date.now();
-    if (this.mode === 'local' || this.isProc) { apply(this.S, this.pid, a, now); this.changed(); return; }
+    if (this.mode === 'local' || this.isProc) { this.here(this.pid); apply(this.S, this.pid, a, now); this.changed(); return; }
     const n = this.lastN = Math.max(now, this.lastN + 1);
     this.q.push({ n, a }); if (this.q.length > 20) this.q.shift();
     this.pushPresence();
