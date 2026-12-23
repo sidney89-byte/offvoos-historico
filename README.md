@@ -10,3 +10,5 @@ Jogo de cartas de humor para 2 a 6 amigos, cada um no seu celular. Sem cadastro:
 - `mqtt.min.js`: biblioteca MQTT.js (licença MIT, ver `mqtt.LICENSE.md`)
 
 Este ramo (`masmorra-site`) é independente do restante do repositório.
+
+Os arquivos do jogo ficam numa pasta por versão (`v5/`, por exemplo), e o `index.html` aponta para a atual. Assim o cache do serviço que abre o site nunca mistura arquivos de versões diferentes.
