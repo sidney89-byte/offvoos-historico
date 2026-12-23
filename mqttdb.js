@@ -67,7 +67,7 @@ export function makeDb(client, o = {}) {
   };
 
   return {
-    client,
+    client, ordered: true,
     down: () => !client.connected,
     doc(path) {
       const topic = prefix + path;
@@ -86,9 +86,10 @@ export function makeDb(client, o = {}) {
         async acquire({ holder, ttlMs }) {
           sub(topic, () => {}); await waitFirst(topic);
           const now = Date.now(), cur = cache.get(topic);
-          if (cur && cur.holder !== holder && cur.until + 3000 > now) return { acquired: false };
+          // Os relógios dos celulares não batem: conta o tempo desde que a mensagem chegou aqui.
+          if (cur && cur.holder !== holder && now - (heard.get(topic) || 0) < (cur.ttl || ttlMs) + (cur.ttl > 1000 ? 1200 : 0)) return { acquired: false };
           const held = cur && cur.holder === holder;
-          await pub(topic, { holder, until: now + ttlMs });
+          await pub(topic, { holder, until: now + ttlMs, ttl: ttlMs });
           if (held) return { acquired: true, holder };
           await sleep(settle + Math.random() * settle * 0.6);
           const c2 = cache.get(topic);

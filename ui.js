@@ -491,10 +491,10 @@ async function dice(f, p, fast) {
   show(1 + Math.floor(Math.random() * 6));
   if (mine && !fast) { if (flee && need > 1) n.querySelector('.dh > span:last-child').insertAdjacentHTML('beforeend', `<em>Precisa de ${need} ou mais</em>`); await tapOr(n, 2600); }
   res.textContent = '…'; die.classList.add('roll'); sfx.play('dice');
-  for (let i = 0; i < (fast ? 3 : 6); i++) { show(1 + Math.floor(Math.random() * 6)); await sleep(95); }
+  for (let i = 0; i < (fast ? 2 : mine ? 6 : 4); i++) { show(1 + Math.floor(Math.random() * 6)); await sleep(95); }
   show(f.r); die.classList.remove('roll'); die.classList.add(f.ok ? 'ok' : 'no');
   res.textContent = `${f.r}${f.b ? ' ' + sgn(f.b) : ''}: ${f.ok ? (flee && f.r === 6 ? 'fuga épica!' : 'deu bom!') : 'deu ruim!'}`; res.classList.add(f.ok ? 'ok' : 'no'); sfx.play(f.ok ? 'ok' : 'no');
-  await sleep(fast ? 450 : 1000); n.remove();
+  await sleep(fast ? 350 : mine ? 1000 : 700); n.remove();
 }
 let conf = null;
 function confetti(n) {
@@ -521,7 +521,7 @@ function pumpFx() {
   for (const f of S.fx) if (f.i > ui.seenFx) {
     if (f.k === 'emote') { bubble(f.pid, EMOTES[f.e] || ''); sfx.play('emote'); }
     else if (f.k === 'err') { if (f.pid === ui.pid) toast(f.m, 'err'); }
-    else { ui.fxQ.push(f); add = true; }
+    else { ui.fxQ.push({ ...f, at: Date.now() }); add = true; }
   }
   ui.seenFx = Math.max(ui.seenFx, S.fxn);
   if (add) runFx();
@@ -529,30 +529,36 @@ function pumpFx() {
 // Enquanto uma cena toca, a mesa fica parada (senão o resultado aparece antes da animação).
 async function runFx() {
   if (ui.fxBusy) return; ui.fxBusy = true; ui.hold = true; $('#game').classList.add('hold');
-  while (ui.fxQ.length) { const f = ui.fxQ.shift(); try { await playFx(f, ui.fxQ.length > 6 || document.hidden); } catch (e) {} }
+  while (ui.fxQ.length) { 
+    const f = ui.fxQ.shift(), late = Date.now() - f.at, own = !ses || ses.mode !== 'online' || f.pid === ui.pid || f.to === ui.pid || (f.k === 'win' && f.h === ui.pid);
+    // Quem assiste não pode ficar para trás: atrasou um pouco, acelera; atrasou muito, pula a cena.
+    if (document.hidden || (!own && late > 2200 && f.k !== 'over')) { if (f.k === 'reveal') ui.opened = f.c; continue; }
+    try { await playFx(f, ui.fxQ.length > 6 || (!own && late > 700)); } catch (e) {}
+  }
   ui.fxBusy = false; ui.hold = false; $('#game').classList.remove('hold'); schedule();
 }
 const flush = () => { if (ui.S && ui.view === 'game' && ui.S.phase !== 'lobby') renderGame(); };
 async function playFx(f, fast) {
   const S = ui.S; if (!S) return;
-  const me = ui.pid, pp = id => P(S, id), nm = id => (pp(id) || {}).name || 'Alguém', mine = f.pid === me, k = mine ? 1 : 0.8;
+  const me = ui.pid, pp = id => P(S, id), nm = id => (pp(id) || {}).name || 'Alguém', mine = f.pid === me, solo = ses && ses.mode === 'local', k = mine ? 1 : solo ? 0.8 : 0.55;
+  const q = ms => mine || solo ? ms : Math.round(ms * 0.6);   // online, a cena dos outros é mais curta
   switch (f.k) {
     case 'reveal': ui.opened = f.c; if (fast) return; return openDoor(f.c, mine ? 'Você abriu a porta' : `${nm(f.pid)} abriu a porta`, k);
     case 'fight': {
       const seen = ui.opened === f.c && !f.add; ui.opened = null;
-      if (!seen) { sfx.play('monster'); pop(cardH(f.c, { big: 1, ui: 'none' }), fast ? 700 : 1300); if (f.add) toast(`${nm(f.pid)} chamou reforço para o monstro!`); await sleep(fast ? 500 : 1100); }
-      flush(); vign('red'); kick($('.arena'), 'shake'); return sleep(fast ? 100 : 350);
+      if (!seen) { sfx.play('monster'); pop(cardH(f.c, { big: 1, ui: 'none' }), fast ? 700 : q(1300)); if (f.add) toast(`${nm(f.pid)} chamou reforço para o monstro!`); await sleep(fast ? 400 : q(1100)); }
+      flush(); vign('red'); kick($('.arena'), 'shake'); return sleep(fast ? 60 : q(350));
     }
     case 'curse': {
       const seen = ui.opened === f.c && !f.by; ui.opened = null;
-      if (!seen) { sfx.play('curse'); pop(cardH(f.c, { big: 1, ui: 'none' }) + `<div class="poptx">${esc(nm(f.by))} rogou em ${f.pid === me ? 'você' : esc(nm(f.pid))}</div>`, fast ? 800 : 1700); await sleep(fast ? 600 : 1450); }
+      if (!seen) { sfx.play('curse'); pop(cardH(f.c, { big: 1, ui: 'none' }) + `<div class="poptx">${esc(nm(f.by))} rogou em ${f.pid === me ? 'você' : esc(nm(f.pid))}</div>`, fast ? 800 : f.by === me ? 1700 : q(1700)); await sleep(fast ? 600 : f.by === me ? 1450 : q(1450)); }
       vign('hex'); kick(pElem(f.pid), 'shake'); return sleep(200);
     }
     case 'dice': return dice(f, pp(f.pid), fast);
     case 'shot': {
       const to = $(f.side === 'h' ? '.side.h .hero' : '.side.m .mons'), foe = f.side !== 'h' && f.b > 0;
-      sfx.play('card'); await fly(f.c ? cardH(f.c, { ui: 'none' }) : `<span class="orb">${ic('anger')}</span>`, pElem(f.pid), to, fast ? 260 : 430);
-      sfx.play(foe ? 'hit' : 'boost'); kick($('.arena'), 'shake'); floatAt(to, sgn(f.b), f.side === 'h' || f.b < 0 ? 'up' : 'down'); flush(); return sleep(fast ? 120 : 380);
+      sfx.play('card'); await fly(f.c ? cardH(f.c, { ui: 'none' }) : `<span class="orb">${ic('anger')}</span>`, pElem(f.pid), to, fast ? 200 : q(430));
+      sfx.play(foe ? 'hit' : 'boost'); kick($('.arena'), 'shake'); floatAt(to, sgn(f.b), f.side === 'h' || f.b < 0 ? 'up' : 'down'); flush(); return sleep(fast ? 60 : q(380));
     }
     case 'revenge': sfx.play('betray'); banner('Rancor cobrado!', `${nm(f.pid)} não esqueceu o que ${nm(f.to)} fez`, 'bad', 1300); return sleep(fast ? 300 : 950);
     case 'grudge': if (mine) toastH(`${ic('anger')} Rancor de ${esc(nm(f.to))}: +3 contra ele quando quiser`, 'err', 3000); else if (f.to === me) toastH(`${ic('anger')} ${esc(nm(f.pid))} guardou rancor de você`, 'err', 3000); return;
@@ -562,16 +568,16 @@ async function playFx(f, fast) {
     case 'offer': flush(); if (S.combat && S.combat.f === me) { sfx.play('turn'); toast(`${nm(f.pid)} oferece ajuda por ${pl(f.share, 'tesouro', 'tesouros')}`); } return;
     case 'helper': sfx.play('boost'); flush(); toast(`${nm(f.pid)} entrou na briga`); return sleep(200);
     case 'win': {
-      const a = $('.arena'); if (a && !fast) { a.classList.add('ko'); await sleep(260); sfx.play('hit'); await sleep(420); }
+      const a = $('.arena'); if (a && !fast) { a.classList.add('ko'); await sleep(q(260)); sfx.play('hit'); await sleep(q(420)); }
       sfx.play('win'); vign('gold');
       const got = mine ? f.cs : f.h === me ? f.hs : null;
       if (got && got.length && !fast) { confetti(60); flush(); return chest(got, mine ? 'Vitória! Olha o que caiu' : 'A sua parte do butim'); }
-      banner('Vitória!', `${nm(f.pid)}${f.h ? ' e ' + nm(f.h) : ''} levou ${pl(f.cs.length + f.hs.length, 'tesouro', 'tesouros')}`, '', 1300); return sleep(fast ? 300 : 950);
+      banner('Vitória!', `${nm(f.pid)}${f.h ? ' e ' + nm(f.h) : ''} levou ${pl(f.cs.length + f.hs.length, 'tesouro', 'tesouros')}`, '', 1300); return sleep(fast ? 150 : q(950));
     }
-    case 'lvl': renderTrack(S); sfx.play(f.d > 0 ? 'level' : 'down'); floatAt(pElem(f.pid), `${sgn(f.d)} ${Math.abs(f.d) === 1 ? 'nível' : 'níveis'}`, f.d > 0 ? 'up' : 'down'); if (mine && f.d > 0) confetti(45); if (mine && f.d < 0) vign('red'); return sleep(fast ? 100 : 500);
+    case 'lvl': renderTrack(S); sfx.play(f.d > 0 ? 'level' : 'down'); floatAt(pElem(f.pid), `${sgn(f.d)} ${Math.abs(f.d) === 1 ? 'nível' : 'níveis'}`, f.d > 0 ? 'up' : 'down'); if (mine && f.d > 0) confetti(45); if (mine && f.d < 0) vign('red'); return sleep(fast ? 60 : q(500));
     case 'die': sfx.play('die'); vign('red'); banner('Morreu!', `${mine ? 'Você perdeu' : nm(f.pid) + ' perdeu'} tudo. Os amigos fizeram a limpa.`, 'bad', 1800); return sleep(1500);
     case 'over': sfx.play('over'); confetti(220); banner('Fim de jogo!', `${nm(f.pid)} chegou ao nível ${WIN}`, '', 2000); return sleep(1700);
-    case 'event': sfx.play('event'); pop(evCard(f.id), 2300); await sleep(fast ? 900 : 2050); flush(); return;
+    case 'event': sfx.play('event'); { const n = pop(evCard(f.id), 2300); await tapOr(n, fast ? 700 : 1900); n.remove(); } flush(); return;
     case 'turn': flush(); if (mine) { sfx.play('turn'); banner('Sua vez!', '', '', 1100); return sleep(650); } return;
     case 'draw': {
       if (!mine || !f.cs || !f.cs.length) return;
@@ -582,7 +588,7 @@ async function playFx(f, fast) {
     case 'become': toastH(`<span class="mini">${artH(f.c)}</span>${esc(mine ? 'Você virou' : nm(f.pid) + ' virou')} ${esc(C(f.c).n)}`); sfx.play('boost'); return sleep(fast ? 0 : 250);
     case 'sold': sfx.play('coin'); floatAt(pElem(f.pid), `${f.g} moedas`, 'gold'); return sleep(fast ? 0 : 450);
     case 'lose': kick(mine ? $('#me') : pElem(f.pid), 'shake'); if (mine) { sfx.play('no'); vign('red'); if (f.cs) toast(`Você perdeu ${f.cs.map(x => C(x).n).join(', ')}`, 'err', 3000); } return sleep(fast ? 0 : 250);
-    case 'gift': sfx.play('card'); await fly(cardH(f.c, { ui: 'none' }), pElem(f.pid), pElem(f.to), 600); if (f.to === me) toast(`Você ganhou ${C(f.c).n}`); else if (mine) toast(`Você perdeu ${C(f.c).n}`, 'err'); return;
+    case 'gift': sfx.play('card'); await fly(cardH(f.c, { ui: 'none' }), pElem(f.pid), pElem(f.to), q(600)); if (f.to === me) toast(`Você ganhou ${C(f.c).n}`); else if (mine) toast(`Você perdeu ${C(f.c).n}`, 'err'); return;
     case 'swap': sfx.play('poof'); if (mine || f.to === me) { toast('Sua mão foi trocada!'); vign('hex'); } return sleep(200);
     case 'sal': sfx.play('ok'); toast(`${nm(f.pid)} cancelou a praga`); return sleep(200);
     case 'poof': sfx.play('poof'); vign('gold'); flush(); return sleep(200);
@@ -632,9 +638,17 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-j],[data-ui]');
   if (!t) { if (e.target.id === 'sheet' && !e.target.dataset.lock) UI.close(); return; }
   sfx.play(t.classList.contains('card') ? 'card' : 'click');
-  if (t.dataset.j) { send(JSON.parse(t.dataset.j)); if (t.closest('#sheet')) ui.sheet = null; schedule(); return; }
+  if (t.dataset.j) {
+    const now = Date.now(), dup = ui.sent && ui.sent.j === t.dataset.j && now - ui.sent.t < 900 && !/emote|addBot/.test(t.dataset.j);
+    if (dup) return;                                   // toque repetido enquanto a jogada viaja
+    ui.sent = { j: t.dataset.j, t: now };
+    if (ses && ses.mode === 'online' && !ses.isProc) { t.classList.add('sent'); setTimeout(() => t.classList.remove('sent'), 2500); }
+    send(JSON.parse(t.dataset.j)); if (t.closest('#sheet')) ui.sheet = null; schedule(); return; }
   const h = UI[t.dataset.ui]; if (h) h(t, e);
 });
+// Tela apagada ou outro app na frente: outro celular da sala assume a partida sem esperar.
+document.addEventListener('visibilitychange', () => { if (!ses) return; document.hidden ? ses.rest() : ses.wake(); });
+addEventListener('pagehide', () => { if (ses) ses.rest(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) UI.close(); });
 $('#who').addEventListener('submit', e => { e.preventDefault(); $('#name').blur(); });
 $('#joinf').addEventListener('submit', e => { e.preventDefault(); joinRoom($('#code').value); });

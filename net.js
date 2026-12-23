@@ -8,6 +8,7 @@ export const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(Ma
 export const cleanCode = s => String(s || '').toLowerCase().replace(/^.*sala-/, '').replace(/[^a-z0-9]/g, '').slice(0, 8);
 const clone = o => JSON.parse(JSON.stringify(o));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const bytes = s => new TextEncoder().encode(JSON.stringify(s)).length;
 const denied = e => e && (e.code === 'invalid_argument' || e.code === 'not_granted' || e.code === 'revoked');
 
 export class Session {
@@ -15,7 +16,7 @@ export class Session {
     this.db = o.db || null; this.room = o.room || null; this.pid = o.pid;
     this.onState = o.onState || (() => {});
     this.busy = o.busy || (() => false);   // a tela ainda está animando? os bots esperam
-    this.stepMs = o.stepMs || 350; this.leaseMs = o.leaseMs || 5000; this.ttlMs = o.ttlMs || 16000;
+    this.stepMs = o.stepMs || 350; this.leaseMs = o.leaseMs || 3000; this.ttlMs = o.ttlMs || 10000;
     this.tab = Math.random().toString(36).slice(2, 8);
     this.gen = 0; this.reset();
   }
@@ -24,6 +25,7 @@ export class Session {
     this.q = []; this.lastN = 0; this.inbox = {}; this.inboxP = {}; this.unsubs = []; this.timers = [];
     this.leaseUntil = 0; this.offset = 0; this.online = []; this.error = null; this.slow = false;
     this.want = null; this.joinSent = false; this.nr = null; this.loaded = false;
+    this.parts = {}; this.fastAt = 0; this.fastOff = false; this.restAt = 0; this.freeSeen = null;
   }
   meta() {
     const waiting = this.mode === 'online' && !this.isProc && this.q.length && Date.now() - this.q[0].n > 9000;
@@ -93,11 +95,13 @@ export class Session {
     this.unsubs.push(db.collection('rooms/' + code + '/inbox').onSnapshot(s => {
       if (gen !== this.gen) return;
       for (const d of s.docs) { const x = d.data(); if (x && Array.isArray(x.q)) this.inbox[d.id] = x.q; }
+      this.poke();
     }, () => {}));
     if (this.room) {
       this.room.join('mm-' + code).then(nr => {
         if (gen !== this.gen) { nr.leave().catch(() => {}); return; }
         this.nr = nr; this.pushPresence();
+        if (nr.on) this.unsubs.push(nr.on('st', m => { if (gen === this.gen && !m.sameTab) this.onPart(m); }, () => {}));
         this.unsubs.push(nr.onPeers(ch => {
           if (gen !== this.gen) return;
           const on = [];
@@ -109,7 +113,8 @@ export class Session {
             if (!p.isMe && Array.isArray(pr.q)) this.inboxP[id] = pr.q;
           }
           const same = on.length === this.online.length && on.every(x => this.online.includes(x));
-          this.online = on; if (!same) this.emit();
+          this.online = on; if (!same) { this.emit(); this.fastAt = 0; }   // chegou gente: manda a mesa já
+          this.poke();
         }, () => {}));
       }).catch(() => {});
     }
@@ -122,11 +127,16 @@ export class Session {
       if (!snap.metadata || !snap.metadata.fromCache) { if (!this.S) { this.error = 'notfound'; this.loaded = true; this.emit(); } }
       return;
     }
-    const d = snap.data();
-    if (!d || typeof d.v !== 'number') return;
+    this.take(snap.data());
+  }
+  // A mesa chega por dois caminhos: o banco (garantido, às vezes lento) e a sala ao vivo (rápido).
+  take(d) {
+    if (!d || typeof d.v !== 'number' || !Array.isArray(d.players) || !Array.isArray(d.fx)) return;
     if (this.S && d.epoch === this.S.epoch && d.v <= this.S.v) return;      // eco ou atraso
     if (this.isProc) { if (d.v > this.S.v + 1) this.isProc = false; else return; }
     this.S = clone(d); this.loaded = true; this.error = null; this.slow = false;
+    if (this.freeSeen !== null && (d.free || 0) !== this.freeSeen) this.claim();
+    this.freeSeen = d.free || 0;
     const off = d.t - Date.now(); this.offset = Math.abs(off) > 2500 ? off : 0;
     const ack = (this.S.acks && this.S.acks[this.pid]) || 0, len = this.q.length;
     this.q = this.q.filter(x => x.n > ack); this.lastN = Math.max(this.lastN, ack);
@@ -134,6 +144,34 @@ export class Session {
     if (this.want && !this.joinSent && this.S.phase === 'lobby' && !P(this.S, this.pid)) { this.joinSent = true; this.send({ k: 'join', ...this.want }); }
     this.emit();
   }
+  onPart(m) {
+    const x = m.data; if (!x || typeof x.d !== 'string' || !(x.n > 0 && x.n < 60) || !(x.i >= 0 && x.i < x.n) || typeof x.v !== 'number') return;
+    if (this.S && x.e === this.S.epoch && x.v <= this.S.v) return;
+    let P0 = this.parts[m.peer]; if (!P0 || P0.v !== x.v || P0.n !== x.n) P0 = this.parts[m.peer] = { v: x.v, n: x.n, got: {} };
+    P0.got[x.i] = x.d; if (Object.keys(P0.got).length < x.n) return;
+    delete this.parts[m.peer];
+    try { const d = JSON.parse(Array.from({ length: x.n }, (_, i) => P0.got[i]).join('')); if (d.code === this.code) this.take(d); } catch (e) {}
+  }
+  // Manda a mesa inteira pela sala ao vivo, em pedaços que cabem no limite de 4 KB.
+  sendFast() {
+    const nr = this.nr; this.fastAt = Date.now(); this.fastGap = this.fastV === this.S.v ? 2500 : 600; this.fastV = this.S.v;
+    if (!nr || !nr.emit || this.fastOff || this.online.length < 2) return;
+    const s = JSON.stringify(this.S), out = [];
+    for (let at = 0; at < s.length;) { let n = 3000; while (bytes(s.slice(at, at + n)) > 3700) n = Math.floor(n * 0.8); out.push(s.slice(at, at + n)); at += n; }
+    out.forEach((d, i) => nr.emit('st', { v: this.S.v, e: this.S.epoch, i, n: out.length, d }).catch(e => { if (e && e.code === 'not_permitted') this.fastOff = true; }));
+  }
+  poke() { if (this.mode === 'online' && this.isProc) this.step(); }   // chegou jogada: resolve na hora
+  // A tela de quem processa apagou: passa o bastão antes de o celular congelar a página.
+  rest() {
+    if (this.mode !== 'online' || !this.isProc || !this.S) return;
+    this.S.free = (this.S.free || 0) + 1; this.S.v++; this.S.t = Date.now(); this.freeSeen = this.S.free;
+    this.isProc = false; this.leaseUntil = 0; this.restAt = Date.now();
+    this.roomRef.set(clone(this.S)).catch(() => {}); this.sendFast();
+    this.lockRef.acquire({ holder: this.pid + ':' + this.tab, ttlMs: 1000 }).catch(() => {});
+    this.emit();
+  }
+  wake() { if (this.restAt) { this.restAt = 0; this.lease(); } }
+  claim() { const gen = this.gen; for (const t of [1050, 1700, 2600]) setTimeout(() => { if (gen === this.gen && !this.isProc) this.lease(); }, t + Math.random() * 300); }
   pushPresence() {
     if (!this.nr) return;
     this.nr.presence({ pid: this.pid, q: clone(this.q.slice(-8)) }).catch(() => {});
@@ -154,12 +192,14 @@ export class Session {
   }
   async lease() {
     if (this.mode !== 'online' || !this.S || this.canWrite === false || this.leasing) return;
+    if (this.restAt && Date.now() - this.restAt < 9000) return;
     this.leasing = true; const gen = this.gen, t0 = Date.now();
     try {
       const r = await this.lockRef.acquire({ holder: this.pid + ':' + this.tab, ttlMs: this.ttlMs });
       if (gen !== this.gen) return;
       this.canWrite = true;
-      if (r.acquired) { this.leaseUntil = t0 + this.ttlMs; if (!this.isProc) await this.becomeProc(gen); }
+      if (this.restAt && Date.now() - this.restAt < 9000) return;
+      if (r.acquired) { this.restAt = 0; this.leaseUntil = t0 + this.ttlMs; if (!this.isProc) await this.becomeProc(gen); }
       else if (this.isProc) { this.isProc = false; this.emit(); }
     } catch (e) {
       if (gen === this.gen && denied(e)) { this.canWrite = false; this.isProc = false; this.emit(); }
@@ -180,8 +220,13 @@ export class Session {
     this.pubBusy = true; const gen = this.gen; let fails = 0;
     while (this.pubDirty && this.isProc && gen === this.gen) {
       this.pubDirty = false;
-      try { await this.roomRef.set(clone(this.S)); fails = 0; }
-      catch (e) {
+      try {
+        const w = this.roomRef.set(clone(this.S));
+        // canal que entrega em ordem (MQTT): não espera a confirmação para mandar a próxima
+        if (this.db.ordered) { w.catch(() => { this.pubDirty = true; setTimeout(() => gen === this.gen && this.pumpPub(), 600); }); await sleep(30); }
+        else await w;
+        fails = 0;
+      } catch (e) {
         if (gen !== this.gen) break;
         if (denied(e) || ++fails > 8) { this.isProc = false; this.emit(); break; }
         await sleep(600); this.pubDirty = true;
@@ -211,12 +256,13 @@ export class Session {
     }
     if (tick(S, now)) ch = true;
     if (ch) this.changed();
+    else if (now - this.fastAt > (this.fastGap || 0)) this.sendFast();   // repete de vez em quando: a sala ao vivo pode perder mensagem
   }
   here(pid) { const p = P(this.S, pid); if (p) p.afk = false; }   // a pessoa está viva
   changed() {
     this.S.v++; this.S.t = Date.now();
     this.emit();
-    if (this.mode === 'online') { this.pubDirty = true; this.pumpPub(); }
+    if (this.mode === 'online') { this.sendFast(); this.pubDirty = true; this.pumpPub(); }
   }
   send(a) {
     if (!this.S) return;
