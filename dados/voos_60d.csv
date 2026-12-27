@@ -1,4 +1,8 @@
 data,numero,programado,decolagem,status,origem,destinos,aeronave,empresa,id
+2026-12-27,509629431,09:00,,Previsto,São Tomé,UMMA,PR-OTP H175,Omni,3a4cbc6b-409b-4ef4-a1b8-1d1b3985a2bb
+2026-12-27,509629408,08:55,,Previsto,São Tomé,P-48,PR-JAA S-92A,Líder,72c01835-2099-4f05-96da-abbc7bc5bbec
+2026-12-27,509629420,08:40,,Previsto,Vitória,UMGR,PS-BTA AW139,Bristow,010c73f7-83c9-47dd-9826-07ce3171c9cc
+2026-12-27,509629407,08:05,,Previsto,São Tomé,UMPC,PR-OOQ H175,Omni,687d1da8-08bb-423f-bf78-21bc66a23951
 2026-12-27,509629527,07:45,,Previsto,São Tomé,UMMA,PR-OOS AW139,Omni,daa16fd4-66f4-44f2-9c58-fe1bbeb0184d
 2026-12-27,509629096,07:45,,Previsto,Jacarepaguá,FPCS,PR-OOL S-92A,Omni,79b31e58-52c3-420b-a69b-e22e30df26a7
 2026-12-27,509629437,07:40,,Previsto,São Tomé,UMVT,PR-CPV S-92A,CHC,96ba8d81-493b-4050-a5f1-d1370b57715e
