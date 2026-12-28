@@ -124553,7 +124553,7 @@
   ]
  },
  "2026-12-28": {
-  "coletado_em": "2026-12-27T21:05-03:00",
+  "coletado_em": "2026-12-27T21:24-03:00",
   "voos": [
    {
     "id": "0b98e5ce-8839-45c1-80fa-9f22755f54f3",
@@ -125142,6 +125142,78 @@
     "destinos": "P-25",
     "aeronave": "PR-OTQ H175",
     "empresa": "Omni"
+   },
+   {
+    "id": "c3ca3562-0360-4d3c-8dea-e48d49f497a5",
+    "numero": "509629720",
+    "data": "2026-12-28",
+    "programado": "08:55",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-20",
+    "aeronave": "PR-JBI S-92A",
+    "empresa": "Líder"
+   },
+   {
+    "id": "1976ac25-941c-4196-861b-d7414699b44b",
+    "numero": "509629577",
+    "data": "2026-12-28",
+    "programado": "09:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Jacarepaguá",
+    "destinos": "PMXL",
+    "aeronave": "PR-OHJ AW139",
+    "empresa": "Omni"
+   },
+   {
+    "id": "a714577d-efce-4fe4-b2d6-54eefbcb2e95",
+    "numero": "509629660",
+    "data": "2026-12-28",
+    "programado": "09:00",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Vitória",
+    "destinos": "UMGR",
+    "aeronave": "PS-BTA AW139",
+    "empresa": "Bristow"
+   },
+   {
+    "id": "c9d53410-f799-4c36-b8e6-68bbf77e6139",
+    "numero": "509629758",
+    "data": "2026-12-28",
+    "programado": "09:10",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "UMVT",
+    "aeronave": "PR-OFH H175",
+    "empresa": "Omni"
+   },
+   {
+    "id": "1c7b8cf6-e75c-414d-b4dc-c0c50af64e23",
+    "numero": "509629673",
+    "data": "2026-12-28",
+    "programado": "09:20",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "São Tomé",
+    "destinos": "P-19",
+    "aeronave": "PR-JHI AW139",
+    "empresa": "Líder"
+   },
+   {
+    "id": "16aa822b-78ba-4384-88d0-f9a4a76a042f",
+    "numero": "509629756",
+    "data": "2026-12-28",
+    "programado": "09:20",
+    "decolagem": "",
+    "status": "Previsto",
+    "origem": "Aracaju",
+    "destinos": "PA38",
+    "aeronave": "PR-AIE H145",
+    "empresa": "Líder"
    }
   ]
  }
